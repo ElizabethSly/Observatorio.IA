@@ -1,0 +1,22 @@
+titulo: "Plan Estratégico de Inteligencia Artificial 2023–2027"
+organismos:
+  - nrc
+categoria: estrategia
+estado: implementada
+anio: 2023
+resumen: "Plan a cinco años (NUREG-2261) con el que la NRC se prepara para evaluar el uso de IA en las actividades que regula. Fija cinco objetivos estratégicos."
+detalle: |
+  El plan parte de una premisa: la industria puede empezar a usar IA en actividades reguladas y el organismo tiene que estar en condiciones de evaluarla.
+
+  Sus cinco objetivos son: asegurar que la NRC esté lista para tomar decisiones regulatorias sobre IA; establecer un marco organizativo para revisar aplicaciones de IA; fortalecer y ampliar las alianzas en la materia; formar personal competente en IA; y desarrollar casos de uso propios para construir una base de conocimiento dentro del organismo.
+
+  Un borrador se sometió a consulta pública en julio de 2022. La versión final se publicó en mayo de 2023 y se complementa con un plan de proyecto que detalla tareas y plazos.
+fuentes:
+  - titulo: "NUREG-2261 en el sitio de la NRC"
+    url: "https://www.nrc.gov/reading-rm/doc-collections/nuregs/staff/sr2261"
+  - titulo: "Aviso en el Federal Register (31 de mayo de 2023)"
+    url: "https://www.govinfo.gov/content/pkg/FR-2023-05-31/html/2023-11245.htm"
+documentos:
+  - nrc-nureg-2261
+verificado: "2026-12-10"
+borrador: false

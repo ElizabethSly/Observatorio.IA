@@ -1,0 +1,88 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import Filtros from "../../components/Filtros.astro";
+import FilaIniciativa from "../../components/FilaIniciativa.astro";
+import { iniciativas, organismos } from "../../lib/datos";
+import { AREAS, CATEGORIAS, ESTADOS } from "../../lib/taxonomia";
+
+// En cada desplegable solo se ofrecen las opciones que tienen algún registro
+const usados = (campo: "estado" | "area") => new Set(iniciativas.map((i) => i[campo]));
+const conIniciativas = new Set(iniciativas.flatMap((i) => i.organismos.map((o) => o.id)));
+
+const facetas = [
+	{
+		nombre: "categoria",
+		label: "Categoría",
+		estilo: "pestanas" as const,
+		opciones: CATEGORIAS,
+	},
+	{
+		nombre: "organismo",
+		label: "Organismo",
+		todas: "Todos los organismos",
+		opciones: organismos
+			.filter((o) => conIniciativas.has(o.id))
+			.map((o) => ({ value: o.id, label: o.sigla ? `${o.sigla} · ${o.pais}` : o.nombre }))
+			.sort((a, b) => a.label.localeCompare(b.label, "es")),
+	},
+	{
+		nombre: "estado",
+		label: "Estado",
+		todas: "Cualquier estado",
+		opciones: ESTADOS.filter((e) => usados("estado").has(e.value)),
+	},
+	{
+		nombre: "area",
+		label: "Área",
+		todas: "Cualquier área",
+		opciones: AREAS.filter((a) => a.value !== "ninguna" && usados("area").has(a.value)),
+	},
+].filter((f) => f.opciones.length > 0);
+---
+
+<Layout
+	title="Iniciativas"
+	description="Estrategias, usos de IA, criterios regulatorios y proyectos de cooperación de los organismos del sector nuclear."
+>
+	<main class="page">
+		<PageHeader
+			title="Iniciativas"
+			intro="Todo lo que los organismos hacen en materia de IA: cómo se organizan, qué herramientas usan, qué criterios regulatorios fijan y en qué proyectos cooperan."
+		/>
+
+		<section class="seccion">
+			{iniciativas.length === 0 ? (
+				<p class="vacio">Todavía no hay iniciativas publicadas.</p>
+			) : (
+				<>
+					<Filtros
+						lista="lista-iniciativas"
+						facetas={facetas}
+						buscar="Filtrar por palabra…"
+						unidad={["iniciativa", "iniciativas"]}
+					/>
+
+					<ul class="panel" id="lista-iniciativas">
+						{iniciativas.map((i) => (
+							<FilaIniciativa iniciativa={i} />
+						))}
+					</ul>
+
+					<p class="descarga">
+						<a href="/iniciativas.csv" download>Descargar todas las iniciativas (CSV)</a> para
+						abrirlas en Excel.
+					</p>
+				</>
+			)}
+		</section>
+	</main>
+</Layout>
+
+<style>
+	.descarga {
+		margin-top: 18px;
+		color: var(--color-tenue);
+		font-size: 0.88rem;
+	}
+</style>

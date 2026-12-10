@@ -1,0 +1,292 @@
+---
+// Barra de filtros para un listado.
+//
+// Cómo funciona: el listado completo ya viene armado en el HTML (sirve sin
+// JavaScript y lo leen los buscadores). Cada ítem lleva data-item y un
+// data-<nombre> por cada filtro; el script de abajo solo oculta los que no
+// coinciden. Los filtros quedan en la URL (?categoria=…&organismo=…), así
+// una vista filtrada se puede compartir o guardar en favoritos.
+//
+// Equivalente en Vue: un computed sobre la lista, pero sin hidratar nada.
+// Si algún día los filtros necesitan más estado, este es el componente a
+// convertir en isla.
+
+interface Opcion {
+	value: string;
+	label: string;
+}
+
+interface Faceta {
+	/** Coincide con el data-<nombre> de los ítems y con el parámetro de la URL. */
+	nombre: string;
+	label: string;
+	opciones: readonly Opcion[];
+	/** "pestanas" para la clasificación principal; "lista" para el resto. */
+	estilo?: "pestanas" | "lista";
+	/** Texto de la opción que no filtra. */
+	todas?: string;
+}
+
+interface Props {
+	/** id del elemento que contiene los ítems. */
+	lista: string;
+	facetas: Faceta[];
+	/** Texto del campo de búsqueda; si no se pasa, no hay campo. */
+	buscar?: string;
+	/** Cómo se llaman los ítems: ["iniciativa", "iniciativas"]. */
+	unidad: [string, string];
+}
+
+const { lista, facetas, buscar, unidad } = Astro.props;
+const pestanas = facetas.filter((f) => f.estilo === "pestanas");
+const listas = facetas.filter((f) => f.estilo !== "pestanas");
+---
+
+<form class="filtros" data-filtros={lista} data-uno={unidad[0]} data-muchos={unidad[1]}>
+	{pestanas.map((f) => (
+		<fieldset class="pestanas">
+			<legend class="visually-hidden">{f.label}</legend>
+
+			<label>
+				<input type="radio" name={f.nombre} value="" checked />
+				<span>{f.todas ?? "Todas"}</span>
+			</label>
+
+			{f.opciones.map((o) => (
+				<label>
+					<input type="radio" name={f.nombre} value={o.value} />
+					<span>{o.label}</span>
+				</label>
+			))}
+		</fieldset>
+	))}
+
+	<div class="controles">
+		{buscar && (
+			<label class="campo campo--texto">
+				<span class="visually-hidden">{buscar}</span>
+				<input type="search" name="q" placeholder={buscar} autocomplete="off" />
+			</label>
+		)}
+
+		{listas.map((f) => (
+			<label class="campo">
+				<span class="visually-hidden">{f.label}</span>
+				<select name={f.nombre}>
+					<option value="">{f.todas ?? f.label}</option>
+					{f.opciones.map((o) => (
+						<option value={o.value}>{o.label}</option>
+					))}
+				</select>
+			</label>
+		))}
+	</div>
+
+	<p class="estado">
+		<span data-contador role="status" aria-live="polite"></span>
+		<button type="button" data-limpiar hidden>Quitar filtros</button>
+	</p>
+</form>
+
+<p class="vacio" data-vacio={lista} hidden>
+	Ningún registro coincide con los filtros elegidos.
+</p>
+
+<script>
+	import { normalizar } from "../lib/texto";
+
+	for (const form of document.querySelectorAll<HTMLFormElement>("[data-filtros]")) {
+		const idLista = form.dataset.filtros!;
+		const lista = document.getElementById(idLista);
+		if (!lista) continue;
+
+		const items = [...lista.querySelectorAll<HTMLElement>("[data-item]")];
+		const grupos = [...lista.querySelectorAll<HTMLElement>("[data-grupo]")];
+		const contador = form.querySelector<HTMLElement>("[data-contador]")!;
+		const limpiar = form.querySelector<HTMLButtonElement>("[data-limpiar]")!;
+		const vacio = document.querySelector<HTMLElement>(`[data-vacio="${idLista}"]`);
+		const { uno = "registro", muchos = "registros" } = form.dataset;
+
+		const activos = () =>
+			[...new FormData(form).entries()]
+				.map(([nombre, valor]) => [nombre, String(valor).trim()] as const)
+				.filter(([, valor]) => valor !== "");
+
+		function coincide(item: HTMLElement, nombre: string, valor: string) {
+			if (nombre === "q") {
+				const texto = item.dataset.texto ?? "";
+				return normalizar(valor).split(/\s+/).every((palabra) => texto.includes(palabra));
+			}
+			// Un ítem puede tener varios valores: data-organismo="cnsc onr nrc"
+			return (item.dataset[nombre] ?? "").split(" ").includes(valor);
+		}
+
+		function aplicar() {
+			const filtros = activos();
+			let visibles = 0;
+
+			for (const item of items) {
+				const mostrar = filtros.every(([nombre, valor]) => coincide(item, nombre, valor));
+				item.hidden = !mostrar;
+				if (mostrar) visibles++;
+			}
+
+			// Un grupo (un año, una categoría) sin ítems visibles también se oculta
+			for (const grupo of grupos) {
+				grupo.hidden = !grupo.querySelector("[data-item]:not([hidden])");
+			}
+
+			const total = items.length;
+			contador.textContent =
+				visibles === total
+					? `${total} ${total === 1 ? uno : muchos}`
+					: `${visibles} de ${total} ${muchos}`;
+
+			limpiar.hidden = filtros.length === 0;
+			lista!.hidden = visibles === 0;
+			if (vacio) vacio.hidden = visibles > 0;
+
+			const url = new URL(window.location.href);
+			url.search = new URLSearchParams(filtros.map(([n, v]) => [n, v])).toString();
+			window.history.replaceState(null, "", url);
+		}
+
+		// Al entrar: toma los filtros de la URL
+		for (const [nombre, valor] of new URLSearchParams(window.location.search)) {
+			const campo = form.elements.namedItem(nombre);
+			if (campo && "value" in campo) campo.value = valor;
+		}
+
+		form.addEventListener("input", aplicar);
+		form.addEventListener("submit", (evento) => evento.preventDefault());
+		limpiar.addEventListener("click", () => {
+			form.reset();
+			aplicar();
+		});
+
+		aplicar();
+	}
+</script>
+
+<style>
+	.filtros {
+		margin: 0 0 16px;
+	}
+
+	fieldset {
+		margin: 0;
+		padding: 0;
+		border: none;
+	}
+
+	/* Pestañas: radios dibujados como botones */
+	.pestanas {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 14px;
+	}
+
+	.pestanas input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.pestanas span {
+		display: block;
+		padding: 7px 14px;
+		border: 1px solid var(--color-borde-fuerte);
+		border-radius: 999px;
+		background: var(--color-superficie);
+		color: var(--color-secundario);
+		font-size: 0.88rem;
+		font-weight: 500;
+		cursor: pointer;
+		user-select: none;
+	}
+
+	.pestanas span:hover {
+		border-color: var(--tinta);
+		color: var(--tinta);
+	}
+
+	.pestanas input:checked + span {
+		border-color: var(--tinta);
+		background: var(--tinta);
+		color: #ffffff;
+	}
+
+	.pestanas input:focus-visible + span {
+		outline: 2px solid var(--color-acento);
+		outline-offset: 2px;
+	}
+
+	.controles {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.campo {
+		flex: 0 1 220px;
+		min-width: 0;
+	}
+
+	.campo--texto {
+		flex: 1 1 260px;
+	}
+
+	.campo input,
+	.campo select {
+		width: 100%;
+		height: 42px;
+		padding: 0 12px;
+		border: 1px solid var(--color-borde-fuerte);
+		border-radius: 6px;
+		background: var(--color-superficie);
+		color: var(--color-texto);
+		font: inherit;
+		font-size: 0.92rem;
+	}
+
+	.campo input::placeholder {
+		color: var(--color-tenue);
+	}
+
+	.campo input:focus-visible,
+	.campo select:focus-visible {
+		outline: none;
+		border-color: var(--color-acento);
+		box-shadow: 0 0 0 3px rgba(15, 95, 184, 0.22);
+	}
+
+	.estado {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		min-height: 24px;
+		margin-top: 16px;
+		color: var(--color-tenue);
+		font-size: 0.875rem;
+	}
+
+	.estado button {
+		padding: 0;
+		border: none;
+		background: none;
+		color: var(--color-acento);
+		font: inherit;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+		cursor: pointer;
+	}
+
+	@media (max-width: 650px) {
+		.campo,
+		.campo--texto {
+			flex-basis: 100%;
+		}
+	}
+</style>

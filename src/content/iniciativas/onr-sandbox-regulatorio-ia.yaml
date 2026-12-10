@@ -1,0 +1,20 @@
+titulo: "Sandbox regulatorio para IA en instalaciones nucleares"
+organismos:
+  - onr
+categoria: regulacion
+estado: finalizada
+anio: 2023
+resumen: "Piloto de ONR y la Environment Agency para probar, en un entorno controlado, cómo se evaluaría una aplicación de IA antes de que llegue a una instalación."
+detalle: |
+  El piloto se financió con el Regulators' Pioneer Fund del gobierno británico y sus resultados se publicaron en noviembre de 2023. Según su informe final, fue el primer sandbox aplicado a la regulación nuclear en el mundo.
+
+  En mayo de 2026 ONR publicó las conclusiones de un segundo proyecto de sandboxing, construido sobre las lecciones del piloto.
+fuentes:
+  - titulo: "Resultados del piloto (ONR, noviembre de 2023)"
+    url: "https://www.onr.org.uk/news/all-news/2023/11/outcomes-of-nuclear-ai-regulatory-sandbox-pilot-published"
+  - titulo: "Conclusiones del segundo proyecto (ONR, mayo de 2026)"
+    url: "https://www.onr.org.uk/news/all-news/2026/05/onr-publishes-findings-of-regulatory-sandboxing-to-develop-ai-capability-in-nuclear-regulation"
+documentos:
+  - onr-sandboxing-regulatorio-ia-2026
+verificado: "2026-12-10"
+borrador: false

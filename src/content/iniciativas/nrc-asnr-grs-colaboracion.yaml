@@ -1,0 +1,13 @@
+titulo: "Colaboración trilateral para llevar los principios de IA a la práctica regulatoria"
+organismos:
+  - nrc
+  - asnr
+  - grs
+categoria: cooperacion
+estado: en-desarrollo
+resumen: "Trabajo conjunto de la NRC con ASNR (Francia) y GRS (Alemania) orientado a traducir los principios sobre IA en aplicación regulatoria concreta."
+fuentes:
+  - titulo: "Actividades externas de IA (NRC)"
+    url: "https://www.nrc.gov/ai/externally-focused"
+verificado: "2026-12-10"
+borrador: false

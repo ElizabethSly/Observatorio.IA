@@ -1,0 +1,179 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import { CATEGORIAS, ESTADOS } from "../lib/taxonomia";
+
+const secciones = [
+  {
+    titulo: "Presentación",
+    parrafos: [
+      "El Observatorio de Inteligencia Artificial y Regulación Nuclear es una iniciativa en desarrollo en el ámbito del grupo de trabajo dedicado a la aplicación de herramientas de inteligencia artificial en la Autoridad Regulatoria Nuclear (ARN).",
+      "Su propósito es relevar, organizar y sistematizar información sobre los avances, las aplicaciones y las experiencias vinculadas con la inteligencia artificial en el sector nuclear, con especial atención a los organismos reguladores y al contexto internacional.",
+      "El Observatorio busca constituir una herramienta de consulta que facilite el acceso a información organizada, permita realizar un seguimiento de las iniciativas identificadas y contribuya al intercambio de conocimientos entre los integrantes del grupo de trabajo."
+    ]
+  },
+  {
+    titulo: "Objetivos y alcance",
+    parrafos: [
+      "El proyecto contempla el relevamiento de iniciativas relacionadas con el uso de inteligencia artificial por parte de organismos reguladores nucleares, así como el seguimiento de desarrollos, experiencias y marcos regulatorios vinculados con estas tecnologías en el ámbito nacional e internacional.",
+      "La información se organiza temáticamente para facilitar su consulta, comparación y actualización progresiva."
+    ]
+  },
+  {
+    titulo: "Metodología",
+    parrafos: [
+      "La información se incorpora mediante un proceso de búsqueda, selección y organización de contenidos de acuerdo con su pertinencia para los objetivos del Observatorio.",
+      "Se procura identificar las fuentes de origen, distinguir entre iniciativas anunciadas, en desarrollo e implementadas, y registrar los datos necesarios para comprender el contexto de cada caso. Los criterios de relevamiento y clasificación podrán ajustarse a medida que avance el proyecto."
+    ]
+  },
+  {
+    titulo: "Fuentes y verificación",
+    parrafos: [
+      "Se prioriza la consulta de fuentes oficiales, documentación institucional, informes técnicos y publicaciones especializadas. Cuando resulta posible, se procura contrastar la información con las fuentes originales y conservar referencias que permitan volver a consultar los antecedentes de cada registro."
+    ]
+  },
+  {
+    titulo: "Desarrollo y actualización",
+    parrafos: [
+      "El Observatorio se encuentra en una etapa de desarrollo progresivo. La incorporación de nuevos registros, la revisión de la información existente y la mejora de los criterios de clasificación forman parte de un proceso continuo de construcción y perfeccionamiento de la herramienta."
+    ]
+  },
+  {
+    titulo: "Alcances y limitaciones",
+    parrafos: [
+      "La información disponible depende de la documentación accesible y de las posibilidades de verificación de cada caso. La ausencia de un registro no implica necesariamente la inexistencia de una iniciativa, y la identificación de un desarrollo no supone, por sí misma, que se encuentre operativo o que haya sido evaluado de manera independiente."
+    ]
+  }
+];
+---
+
+<Layout title="Acerca del Observatorio">
+  <main class="page page--angosta about">
+    <PageHeader
+      title="Acerca del Observatorio"
+      migas={[{ label: "Acerca" }]}
+      intro="Un espacio de relevamiento y análisis sobre inteligencia artificial y regulación nuclear, orientado a organizar información, identificar tendencias y facilitar la consulta de experiencias nacionales e internacionales."
+    />
+
+    <section class="content">
+      {secciones.map((seccion) => (
+        <article class="section">
+          <div class="section-content">
+            <h2>{seccion.titulo}</h2>
+
+            {seccion.parrafos.map((parrafo) => (
+              <p>{parrafo}</p>
+            ))}
+          </div>
+        </article>
+      ))}
+
+      <article class="section" id="clasificacion">
+        <div class="section-content">
+          <h2>Cómo se clasifica la información</h2>
+
+          <p>
+            Cada iniciativa se registra bajo una de cuatro categorías, que
+            responden a las preguntas que guían el relevamiento:
+          </p>
+
+          <dl class="glosario">
+            {CATEGORIAS.map((c) => (
+              <div>
+                <dt class="cat" style={`--c: var(--cat-${c.value})`}>{c.label}</dt>
+                <dd>{c.descripcion}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p>
+            Además se indica su grado de avance ({ESTADOS.map((e) => e.label.toLowerCase()).join(", ")}),
+            los organismos que participan, las fuentes consultadas y la fecha
+            en que el registro se verificó por última vez.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <footer class="note">
+      <p>
+        <strong>Nota metodológica: </strong>
+        El contenido del Observatorio se encuentra sujeto a revisión y
+        actualización. Cada registro debe interpretarse considerando
+        su contexto, las fuentes disponibles y la fecha de la información
+        consultada.
+      </p>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  .content {
+    padding-top: 10px;
+  }
+
+  .section {
+    padding: 30px 0;
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  h2 {
+    margin: 0 0 12px;
+    font-size: 1.45rem;
+  }
+
+  .section-content {
+    max-width: 720px;
+  }
+
+  .section-content p {
+    margin: 0 0 14px;
+    color: var(--color-secundario);
+    line-height: 1.85;
+  }
+
+  .section-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  .glosario {
+    margin: 4px 0 18px;
+  }
+
+  .glosario div {
+    padding: 12px 0;
+    border-top: 1px solid var(--color-borde);
+  }
+
+  .glosario dt {
+    color: var(--color-titulo);
+  }
+
+  .glosario dd {
+    margin: 4px 0 0 16px;
+    color: var(--color-secundario);
+  }
+
+  .note {
+    margin-top: 32px;
+    padding: 22px 24px;
+    border-left: 3px solid var(--color-acento);
+    background: var(--color-fondo-suave);
+  }
+
+  .note p {
+    margin: 0;
+    color: var(--color-secundario);
+    line-height: 1.85;
+  }
+
+  .note strong {
+    color: var(--color-titulo);
+  }
+
+  @media (max-width: 600px) {
+    .section {
+      padding: 24px 0;
+    }
+  }
+</style>

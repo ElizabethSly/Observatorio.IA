@@ -2,87 +2,84 @@
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
 import Buscador from "../components/Buscador.astro";
-import { organismos, etiquetaTipo, rutaOrganismo } from "../lib/organismos";
-import { casos, hechos } from "../lib/registros";
+import { documentos, hechos, iniciativas, organismos } from "../lib/datos";
+import { categoria, tipoOrganismo } from "../lib/taxonomia";
+import { normalizar } from "../lib/texto";
 
 // Índice de búsqueda: se arma al construir el sitio y viaja a la página
 // como una lista plana. El filtrado ocurre en el navegador (script de abajo).
 const registros = [
 	...organismos.map((o) => ({
-		tipo: etiquetaTipo(o),
+		tipo: tipoOrganismo(o.tipo).label,
 		titulo: o.nombre,
 		detalle: [o.sigla, o.pais].filter(Boolean).join(" · "),
 		texto: o.descripcion ?? "",
-		enlace: rutaOrganismo(o),
+		enlace: o.ruta,
 	})),
-	...organismos.flatMap((o) =>
-		(o.iniciativas ?? []).map((i) => ({
-			tipo: "Iniciativa",
-			titulo: i.titulo,
-			detalle: o.sigla || o.nombre,
-			texto: i.descripcion ?? "",
-			enlace: rutaOrganismo(o),
-		}))
-	),
-	...organismos.flatMap((o) =>
-		(o.documentos ?? []).map((d) => ({
-			tipo: "Documento",
-			titulo: d.titulo,
-			detalle: o.sigla || o.nombre,
-			texto: "",
-			enlace: rutaOrganismo(o),
-		}))
-	),
-	...casos.map((c) => ({
-		tipo: "Caso de aplicación",
-		titulo: c.titulo,
-		detalle: c.organismo ?? "",
-		texto: c.descripcion ?? "",
-		enlace: "/aplicaciones",
+	...iniciativas.map((i) => ({
+		tipo: categoria(i.categoria).label,
+		titulo: i.titulo,
+		detalle: i.organismos.map((o) => o.corto).join(", "),
+		texto: i.resumen,
+		enlace: i.ruta,
+	})),
+	...documentos.map((d) => ({
+		tipo: "Documento",
+		titulo: d.titulo,
+		detalle: [d.organismos.map((o) => o.corto).join(", "), d.anio].filter(Boolean).join(" · "),
+		texto: d.resumen ?? "",
+		enlace: d.ruta,
 	})),
 	...hechos.map((h) => ({
 		tipo: "Contexto",
 		titulo: h.titulo,
-		detalle: h.fecha ?? "",
+		detalle: String(h.fecha.getUTCFullYear()),
 		texto: h.descripcion ?? "",
-		enlace: "/contexto",
+		enlace: "/cronologia?clase=contexto",
 	})),
-];
+].map((r) => ({
+	...r,
+	// Lo que se compara con la búsqueda: todo junto, en minúsculas y sin acentos
+	buscable: normalizar([r.titulo, r.detalle, r.texto, r.tipo].join(" ")),
+}));
 ---
 
 <Layout title="Buscar">
 	<main class="page">
-		<PageHeader title="Buscar en el observatorio" migas={[{ label: "Buscar" }]} size="medio">
+		<PageHeader title="Buscar en el observatorio" migas={[{ label: "Buscar" }]}>
 			<div class="buscador">
 				<Buscador autofocus />
 			</div>
 		</PageHeader>
 
-		<section class="content">
-			<p id="resumen" class="summary" role="status" aria-live="polite"></p>
-			<div id="resultados" class="lista"></div>
+		<section class="resultados">
+			<p id="resumen" class="resumen" role="status" aria-live="polite"></p>
+			<div id="resultados" class="panel" hidden></div>
 		</section>
 	</main>
 </Layout>
 
-<script define:vars={{ registros }}>
-	// Minúsculas y sin acentos, para que "energia" encuentre "Energía"
-	const normalizar = (t) =>
-		String(t ?? "")
-			.toLowerCase()
-			.normalize("NFD")
-			.replace(/[̀-ͯ]/g, "");
+<!-- El "<" se escapa para que ningún texto pueda cerrar la etiqueta antes de tiempo -->
+<script type="application/json" id="indice" set:html={JSON.stringify(registros).replace(/</g, "\\u003c")} />
 
-	const indice = registros.map((r) => ({
-		...r,
-		buscable: normalizar([r.titulo, r.detalle, r.texto, r.tipo].join(" ")),
-	}));
+<script>
+	import { normalizar } from "../lib/texto";
 
-	const input = document.getElementById("q");
-	const resumen = document.getElementById("resumen");
-	const lista = document.getElementById("resultados");
+	interface Registro {
+		tipo: string;
+		titulo: string;
+		detalle: string;
+		texto: string;
+		enlace: string;
+		buscable: string;
+	}
 
-	function crearResultado(r) {
+	const indice: Registro[] = JSON.parse(document.getElementById("indice")!.textContent!);
+	const input = document.getElementById("q") as HTMLInputElement;
+	const resumen = document.getElementById("resumen")!;
+	const lista = document.getElementById("resultados")!;
+
+	function crearResultado(r: Registro) {
 		const a = document.createElement("a");
 		a.className = "resultado";
 		a.href = r.enlace;
@@ -107,24 +104,20 @@ const registros = [
 		return a;
 	}
 
-	function buscar(consulta) {
-		if (!consulta) {
-			resumen.textContent = `Escribí una palabra para buscar entre los ${indice.length} registros del observatorio.`;
-			lista.replaceChildren();
-			return;
-		}
-
+	function buscar(consulta: string) {
 		const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
-		const resultados = indice.filter((r) =>
-			palabras.every((p) => r.buscable.includes(p))
-		);
+		const resultados = palabras.length
+			? indice.filter((r) => palabras.every((p) => r.buscable.includes(p)))
+			: [];
 
-		resumen.textContent =
-			resultados.length === 0
+		resumen.textContent = !consulta
+			? `Escribí una palabra para buscar entre los ${indice.length} registros del observatorio.`
+			: resultados.length === 0
 				? `No se encontraron resultados para "${consulta}".`
 				: `${resultados.length} resultado${resultados.length === 1 ? "" : "s"} para "${consulta}".`;
 
 		lista.replaceChildren(...resultados.map(crearResultado));
+		lista.hidden = resultados.length === 0;
 	}
 
 	// Al entrar: toma la consulta de la URL (/buscar?q=…)
@@ -148,8 +141,8 @@ const registros = [
 		buscar(consulta);
 	});
 
-	// Enter ya no recarga la página: los resultados están a la vista
-	input.form.addEventListener("submit", (evento) => {
+	// Enter no recarga la página: los resultados ya están a la vista
+	input.form?.addEventListener("submit", (evento) => {
 		evento.preventDefault();
 		input.blur();
 	});
@@ -157,56 +150,58 @@ const registros = [
 
 <style>
 	.buscador {
-		margin-top: 30px;
+		margin-top: 22px;
 	}
 
-	.content {
-		padding-top: 35px;
+	.resultados {
+		max-width: 820px;
+		margin-top: 28px;
 	}
 
-	.summary {
-		margin: 0 0 20px;
+	.resumen {
+		margin-bottom: 14px;
 		color: var(--color-tenue);
-	}
-
-	.lista {
-		max-width: 800px;
+		font-size: 0.92rem;
 	}
 
 	/* Los resultados se crean con JavaScript, por eso van como :global */
 	:global(.resultado) {
 		display: block;
-		padding: 22px 0;
-		border-top: 1px solid var(--color-borde-fuerte);
+		padding: 18px 24px;
 		text-decoration: none;
 		color: var(--color-texto);
 	}
 
+	:global(.resultado + .resultado) {
+		border-top: 1px solid var(--color-borde);
+	}
+
 	:global(.r-meta) {
 		display: block;
-		margin-bottom: 6px;
-		color: var(--color-acento);
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
+		margin-bottom: 4px;
+		color: var(--color-tenue);
+		font-size: 0.8rem;
+		font-weight: 600;
 	}
 
 	:global(.r-titulo) {
 		display: block;
 		color: var(--color-titulo);
-		font-size: 1.2rem;
+		font-size: 1.08rem;
 		font-weight: 600;
+		line-height: 1.35;
 	}
 
 	:global(.r-texto) {
 		display: block;
-		margin-top: 6px;
+		margin-top: 4px;
 		color: var(--color-secundario);
+		font-size: 0.94rem;
 		line-height: 1.6;
 	}
 
 	:global(.resultado:hover .r-titulo) {
 		color: var(--color-acento);
+		text-decoration: underline;
 	}
 </style>

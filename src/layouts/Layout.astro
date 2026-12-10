@@ -7,6 +7,7 @@ import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import SubirArriba from "../components/SubirArriba.astro";
 import { NOMBRE_SITIO } from "../lib/navegacion";
+import { MODO_EDICION, cantidadBorradores, plural } from "../lib/datos";
 
 interface Props {
 	/** Título de la página. Se le agrega el nombre del sitio automáticamente. */
@@ -16,7 +17,7 @@ interface Props {
 
 const {
 	title,
-	description = "Espacio de exploración de avances, aplicaciones y experiencias relacionadas con la inteligencia artificial en el ámbito de la regulación nuclear.",
+	description = "Qué están haciendo los organismos reguladores nucleares con la inteligencia artificial: estrategias, usos, criterios regulatorios y documentos, con sus fuentes.",
 } = Astro.props;
 
 const tituloCompleto = title
@@ -30,7 +31,7 @@ const tituloCompleto = title
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<meta name="theme-color" content="#2563eb" />
+		<meta name="theme-color" content="#0f1c2b" />
 		<link rel="icon" href="/favicon.ico" sizes="32x32" />
 		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 		<title>{tituloCompleto}</title>
@@ -43,6 +44,14 @@ const tituloCompleto = title
 	<body>
 		<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
+		{MODO_EDICION && cantidadBorradores > 0 && (
+			<p class="aviso-edicion">
+				Vista local: se {cantidadBorradores === 1 ? "muestra" : "muestran"}{" "}
+				{plural(cantidadBorradores, "registro en borrador", "registros en borrador")} que
+				no se {cantidadBorradores === 1 ? "publica" : "publican"} en el sitio.
+			</p>
+		)}
+
 		<Header />
 
 		<div class="contenido" id="contenido" tabindex="-1">
@@ -54,3 +63,14 @@ const tituloCompleto = title
 		<SubirArriba />
 	</body>
 </html>
+
+<style>
+	.aviso-edicion {
+		padding: 7px var(--margen-x);
+		background: var(--color-borrador-fondo);
+		color: var(--color-borrador);
+		font-size: 0.82rem;
+		font-weight: 600;
+		text-align: center;
+	}
+</style>

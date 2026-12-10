@@ -1,0 +1,234 @@
+---
+// Una sola línea de tiempo: las iniciativas de los organismos y los hechos
+// de contexto (normas, publicaciones, eventos) que ayudan a leerlas.
+import Layout from "../layouts/Layout.astro";
+import PageHeader from "../components/PageHeader.astro";
+import Filtros from "../components/Filtros.astro";
+import { formatearDia, hechos, iniciativas } from "../lib/datos";
+import { CATEGORIAS_CONTEXTO, categoria, etiqueta } from "../lib/taxonomia";
+import { normalizar } from "../lib/texto";
+
+interface Evento {
+	clase: "iniciativa" | "contexto";
+	orden: string;
+	anio: string;
+	dia: string;
+	rotulo: string;
+	color: string;
+	titulo: string;
+	texto?: string;
+	origen: string;
+	enlace?: string;
+	externo: boolean;
+	borrador: boolean;
+}
+
+const eventos: Evento[] = [
+	...iniciativas.map((i) => ({
+		clase: "iniciativa" as const,
+		orden: i.orden,
+		anio: i.anio ? String(i.anio) : "",
+		dia: formatearDia(i.fecha),
+		rotulo: categoria(i.categoria).label,
+		color: `var(--cat-${i.categoria})`,
+		titulo: i.titulo,
+		texto: i.resumen,
+		origen: i.organismos.map((o) => o.corto).join(", "),
+		enlace: i.ruta,
+		externo: false,
+		borrador: i.borrador,
+	})),
+	...hechos.map((h) => ({
+		clase: "contexto" as const,
+		orden: h.fecha.toISOString().slice(0, 10),
+		anio: String(h.fecha.getUTCFullYear()),
+		dia: formatearDia(h.fecha),
+		rotulo: `Contexto · ${etiqueta(CATEGORIAS_CONTEXTO, h.categoria)}`,
+		color: "var(--cat-contexto)",
+		titulo: h.titulo,
+		texto: h.descripcion,
+		origen: "",
+		enlace: h.enlace,
+		externo: true,
+		borrador: h.borrador,
+	})),
+].sort((a, b) => b.orden.localeCompare(a.orden));
+
+// Los que no tienen fecha van al final, en su propio bloque
+const anios = [...new Set(eventos.map((e) => e.anio))].sort(
+	(a, b) => Number(b || -1) - Number(a || -1)
+);
+
+const facetas = [
+	{
+		nombre: "clase",
+		label: "Qué mostrar",
+		estilo: "pestanas" as const,
+		todas: "Todo",
+		opciones: [
+			{ value: "iniciativa", label: "Iniciativas de los organismos" },
+			{ value: "contexto", label: "Contexto internacional" },
+		],
+	},
+];
+---
+
+<Layout
+	title="Cronología"
+	description="Línea de tiempo de las iniciativas de IA de los organismos del sector nuclear y de los hechos internacionales que les dan contexto."
+>
+	<main class="page">
+		<PageHeader
+			title="Cronología"
+			intro="Cómo fue avanzando el tema: las iniciativas de los organismos junto con las normas, publicaciones y eventos internacionales que les dan contexto."
+		/>
+
+		<section class="seccion">
+			{eventos.length === 0 ? (
+				<p class="vacio">Todavía no hay registros con fecha publicados.</p>
+			) : (
+				<>
+					<Filtros lista="linea" facetas={facetas} unidad={["registro", "registros"]} />
+
+					<div id="linea">
+						{anios.map((anio) => (
+							<section class="anio" data-grupo>
+								<h2 class:list={[{ "sin-fecha": !anio }]}>{anio || "Sin fecha"}</h2>
+
+								<ol>
+									{eventos
+										.filter((e) => e.anio === anio)
+										.map((e) => (
+											<li
+												data-item
+												data-clase={e.clase}
+												data-texto={normalizar(`${e.titulo} ${e.texto ?? ""} ${e.origen}`)}
+												style={`--c: ${e.color}`}
+											>
+												<p class="fila-meta">
+													<span class="cat">{e.rotulo}</span>
+													{e.origen && <strong>{e.origen}</strong>}
+													{e.dia && <span>{e.dia}</span>}
+													{e.borrador && <span class="chip chip--borrador">Borrador</span>}
+												</p>
+
+												<h3>
+													{e.enlace ? (
+														<a
+															class={e.externo ? "externo" : undefined}
+															href={e.enlace}
+															target={e.externo ? "_blank" : undefined}
+															rel={e.externo ? "noopener noreferrer" : undefined}
+														>
+															{e.titulo}
+														</a>
+													) : (
+														e.titulo
+													)}
+												</h3>
+
+												{e.texto && <p class="fila-resumen">{e.texto}</p>}
+											</li>
+										))}
+								</ol>
+							</section>
+						))}
+					</div>
+				</>
+			)}
+		</section>
+	</main>
+</Layout>
+
+<style>
+	.anio {
+		display: grid;
+		grid-template-columns: 96px minmax(0, 1fr);
+		gap: 0 24px;
+	}
+
+	.anio h2 {
+		position: sticky;
+		top: 16px;
+		align-self: start;
+		padding-top: 12px;
+		color: var(--color-titulo);
+		font-size: 1.7rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.anio h2.sin-fecha {
+		padding-top: 16px;
+		font-size: 1.15rem;
+	}
+
+	/* La línea vertical y el punto de cada registro */
+	ol {
+		margin: 0;
+		padding: 0 0 12px 28px;
+		border-left: 2px solid var(--color-borde-fuerte);
+		list-style: none;
+	}
+
+	li {
+		position: relative;
+		max-width: 720px;
+		padding: 14px 0 18px;
+	}
+
+	li::before {
+		content: "";
+		position: absolute;
+		left: -36px;
+		top: 19px;
+		width: 14px;
+		height: 14px;
+		border: 3px solid var(--color-fondo);
+		border-radius: 50%;
+		background: var(--c);
+	}
+
+	/* El punto ya está sobre la línea: no hace falta repetirlo en el rótulo */
+	.cat::before {
+		display: none;
+	}
+
+	.cat {
+		color: var(--c);
+	}
+
+	h3 {
+		font-size: 1.08rem;
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	h3 a:hover {
+		color: var(--color-acento);
+		text-decoration: underline;
+	}
+
+	@media (max-width: 650px) {
+		.anio {
+			grid-template-columns: 1fr;
+		}
+
+		.anio h2 {
+			position: static;
+			padding: 18px 0 10px;
+		}
+
+		ol {
+			padding-left: 22px;
+		}
+
+		li::before {
+			left: -30px;
+		}
+	}
+</style>

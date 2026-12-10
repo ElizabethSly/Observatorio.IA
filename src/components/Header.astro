@@ -10,8 +10,8 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 <header class="site-header">
 	<div class="header-inner">
 		<a href="/" class="brand">
-			<span class="brand-small">OBSERVATORIO IA + Nuclear</span>
-			<span class="brand-name">IA en el sector nuclear</span>
+			<span class="brand-small">Observatorio</span>
+			<span class="brand-name">IA y Regulación Nuclear</span>
 		</a>
 
 		<button
@@ -26,22 +26,18 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 		</button>
 
 		<nav id="menu-principal" class="site-nav" aria-label="Principal" data-menu>
-			{secciones.map((s) => (
+			{[...secciones, acercaDe].map((s) => (
 				<a href={s.href} aria-current={actual(s.href)}>
-					{s.corto ?? s.label}
+					{s.label}
 				</a>
 			))}
 
-			<a href={acercaDe.href} aria-current={actual(acercaDe.href)}>
-				{acercaDe.corto}
-			</a>
-
 			<a href="/buscar" class="nav-buscar" aria-current={actual("/buscar")}>
-				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+				<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
 					<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
 					<path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
 				</svg>
-				<span class="nav-buscar-texto">Buscar</span>
+				<span>Buscar</span>
 			</a>
 		</nav>
 	</div>
@@ -59,14 +55,14 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 
 <style>
 	.site-header {
-		border-bottom: 1px solid var(--color-borde);
-		background: var(--color-fondo);
+		background: var(--tinta);
+		color: #ffffff;
 	}
 
 	.header-inner {
 		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 16px var(--margen-x);
+		padding: 14px var(--margen-x);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
@@ -77,46 +73,52 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 		display: flex;
 		flex-direction: column;
 		text-decoration: none;
-		color: var(--color-titulo);
+		color: #ffffff;
+		line-height: 1.3;
 	}
 
 	.brand-small {
-		font-size: 0.68rem;
+		font-size: 0.66rem;
 		font-weight: 700;
-		letter-spacing: 0.18em;
-		color: var(--color-acento);
-		white-space: nowrap;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+		color: var(--color-brillo);
 	}
 
 	.brand-name {
-		font-size: 0.95rem;
+		font-family: var(--fuente-titulos);
+		font-size: 1.08rem;
 		font-weight: 600;
-		margin-top: 2px;
+		white-space: nowrap;
 	}
 
 	.site-nav {
 		display: flex;
 		align-items: center;
-		gap: 22px;
+		gap: 26px;
 	}
 
 	.site-nav a {
 		padding: 6px 0;
 		border-bottom: 2px solid transparent;
-		color: #333333;
+		color: #c5d0dc;
 		text-decoration: none;
-		font-size: 0.9rem;
+		font-size: 0.92rem;
 		white-space: nowrap;
 	}
 
 	.site-nav a:hover {
-		color: var(--color-acento);
+		color: #ffffff;
 	}
 
 	/* Página en la que está parado el usuario */
 	.site-nav a[aria-current="page"] {
-		color: var(--color-acento);
-		border-bottom-color: var(--color-acento);
+		color: #ffffff;
+		border-bottom-color: var(--color-brillo);
+	}
+
+	.site-header :focus-visible {
+		outline-color: var(--color-brillo);
 	}
 
 	.nav-buscar {
@@ -125,25 +127,15 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 		gap: 8px;
 	}
 
-	/* En escritorio "Buscar" es solo la lupa; el texto queda para lectores de pantalla */
-	.nav-buscar-texto {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		overflow: hidden;
-		clip: rect(0, 0, 0, 0);
-		white-space: nowrap;
-	}
-
 	.menu-btn {
 		display: none;
 		align-items: center;
 		gap: 10px;
 		padding: 8px 12px;
-		border: 1px solid var(--color-borde-fuerte);
-		border-radius: 4px;
-		background: var(--color-fondo);
-		color: var(--color-titulo);
+		border: 1px solid rgba(255, 255, 255, 0.35);
+		border-radius: 6px;
+		background: transparent;
+		color: #ffffff;
 		font: inherit;
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -180,7 +172,7 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 	}
 
 	/* Tablet y mobile: el menú se pliega detrás del botón "Menú" */
-	@media (max-width: 1000px) {
+	@media (max-width: 900px) {
 		.header-inner {
 			flex-wrap: wrap;
 			gap: 0 16px;
@@ -208,26 +200,12 @@ const actual = (href: string) => (activa(href) ? "page" : undefined);
 		.site-nav a {
 			padding: 13px 0;
 			border-bottom: none;
-			border-top: 1px solid var(--color-borde);
+			border-top: 1px solid rgba(255, 255, 255, 0.14);
 			font-size: 1rem;
 		}
 
 		.site-nav a[aria-current="page"] {
 			font-weight: 600;
-		}
-
-		.nav-buscar-texto {
-			position: static;
-			width: auto;
-			height: auto;
-			overflow: visible;
-			clip: auto;
-		}
-	}
-
-	@media (max-width: 650px) {
-		.brand-name {
-			display: none;
 		}
 	}
 </style>

@@ -1,0 +1,60 @@
+---
+// Una iniciativa dentro de un listado. Los atributos data-* son los que
+// leen los filtros (ver Filtros.astro): no afectan a lo que se ve.
+import { cuando, type Iniciativa } from "../lib/datos";
+import { AREAS, ESTADOS, categoria, etiqueta } from "../lib/taxonomia";
+import { normalizar } from "../lib/texto";
+
+interface Props {
+	iniciativa: Iniciativa;
+	/** En la ficha de un organismo no hace falta repetir su nombre. */
+	ocultarOrganismo?: string;
+	/** Cuando el listado ya está agrupado por categoría. */
+	ocultarCategoria?: boolean;
+}
+
+const { iniciativa: i, ocultarOrganismo, ocultarCategoria = false } = Astro.props;
+const cat = categoria(i.categoria);
+const organismos = i.organismos.filter((o) => o.id !== ocultarOrganismo);
+const fecha = cuando(i);
+---
+
+<li
+	class="fila"
+	data-item
+	data-categoria={i.categoria}
+	data-organismo={i.organismos.map((o) => o.id).join(" ")}
+	data-estado={i.estado}
+	data-area={i.area}
+	data-clase="iniciativa"
+	data-texto={normalizar(
+		[i.titulo, i.resumen, ...i.organismos.flatMap((o) => [o.sigla, o.nombre, o.pais])].join(" ")
+	)}
+>
+	<div class="fila-cuerpo">
+		<p class="fila-meta">
+			{!ocultarCategoria && (
+				<span class="cat" style={`--c: var(--cat-${cat.value})`}>{cat.label}</span>
+			)}
+			{organismos.length > 0 && (
+				<strong>
+					{ocultarOrganismo && "Con "}
+					{organismos.map((o) => o.corto).join(", ")}
+				</strong>
+			)}
+			{fecha && <span>{fecha}</span>}
+			{i.area !== "ninguna" && <span>{etiqueta(AREAS, i.area)}</span>}
+		</p>
+
+		<h3>
+			<a href={i.ruta}>{i.titulo}</a>
+		</h3>
+
+		<p class="fila-resumen">{i.resumen}</p>
+	</div>
+
+	<div class="fila-lado">
+		<span class="chip" data-estado={i.estado}>{etiqueta(ESTADOS, i.estado)}</span>
+		{i.borrador && <span class="chip chip--borrador">Borrador</span>}
+	</div>
+</li>

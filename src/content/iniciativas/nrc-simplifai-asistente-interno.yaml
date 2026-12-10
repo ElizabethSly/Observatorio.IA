@@ -1,0 +1,19 @@
+titulo: "SimplifAI, asistente interno de IA generativa"
+organismos:
+  - nrc
+categoria: aplicacion
+area: gestion-documental
+estado: implementada
+anio: 2025
+resumen: "Asistente interno de la NRC para buscar y generar texto, basado en un modelo de lenguaje comercial. Figura como caso de uso desplegado en el inventario de IA del organismo."
+detalle: |
+  La NRC publica un inventario de sus casos de uso de IA no clasificados. SimplifAI es uno de los dos que figuran como desplegados (el otro es Microsoft 365 Copilot); según la prensa especializada se puso en marcha en agosto de 2025.
+
+  El organismo aclara que estas herramientas apoyan al personal y no reemplazan el juicio profesional ni la interpretación legal.
+fuentes:
+  - titulo: "Cómo usa la IA la NRC"
+    url: "https://www.nrc.gov/ai/internally-focused"
+  - titulo: "Cobertura de FedScoop sobre el inventario"
+    url: "https://fedscoop.com/nrc-ai-use-case-inventory-symposium/"
+verificado: "2026-12-10"
+borrador: false

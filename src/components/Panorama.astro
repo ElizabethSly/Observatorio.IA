@@ -1,0 +1,222 @@
+---
+// Panorama: una fila por organismo, una columna por categoría.
+// Responde de un vistazo "quién está haciendo qué". Cada número lleva al
+// listado de iniciativas ya filtrado por ese organismo y esa categoría.
+import { conteoPorCategoria, organismos } from "../lib/datos";
+import { CATEGORIAS } from "../lib/taxonomia";
+
+const filas = organismos
+	.map((organismo) => {
+		const conteo = conteoPorCategoria(organismo);
+		return { organismo, conteo, total: conteo.reduce((n, c) => n + c.cantidad, 0) };
+	})
+	.sort((a, b) => b.total - a.total);
+
+const conRegistros = filas.filter((f) => f.total > 0);
+const sinRegistros = filas.filter((f) => f.total === 0 && f.organismo.tipo === "regulador");
+---
+
+<div class="marco">
+	<table>
+		<thead>
+			<tr>
+				<th scope="col" class="col-organismo">Organismo</th>
+				{CATEGORIAS.map((c) => (
+					<th scope="col" title={c.descripcion}>
+						<span class="cat" style={`--c: var(--cat-${c.value})`}>
+							<span class="largo">{c.label}</span>
+							<span class="corto" aria-hidden="true">{c.corto}</span>
+						</span>
+					</th>
+				))}
+			</tr>
+		</thead>
+
+		<tbody>
+			{conRegistros.map(({ organismo, conteo }) => (
+				<tr>
+					<th scope="row" class="col-organismo">
+						<a href={organismo.ruta}>
+							<strong>{organismo.corto}</strong>
+							<span>{organismo.pais}</span>
+						</a>
+					</th>
+
+					{conteo.map(({ categoria, cantidad }) => (
+						<td>
+							{cantidad > 0 ? (
+								<a
+									class="celda"
+									style={`--c: var(--cat-${categoria.value})`}
+									href={`/iniciativas?categoria=${categoria.value}&organismo=${organismo.id}`}
+									aria-label={`${organismo.corto}, ${categoria.label}: ${cantidad}`}
+								>
+									{cantidad}
+								</a>
+							) : (
+								<span class="nada" aria-label="Sin registros">–</span>
+							)}
+						</td>
+					))}
+				</tr>
+			))}
+		</tbody>
+	</table>
+</div>
+
+{sinRegistros.length > 0 && (
+	<p class="pendientes">
+		Reguladores relevados sin iniciativas registradas todavía:{" "}
+		{sinRegistros.map(({ organismo }, n) => (
+			<>
+				{n > 0 && ", "}
+				<a href={organismo.ruta}>{organismo.corto}</a>
+			</>
+		))}
+		.
+	</p>
+)}
+
+<style>
+	.marco {
+		overflow-x: auto;
+		background: var(--color-superficie);
+		border: 1px solid var(--color-borde);
+		border-radius: var(--radio);
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 0.9rem;
+	}
+
+	th,
+	td {
+		padding: 12px 16px;
+		text-align: center;
+	}
+
+	thead th {
+		border-bottom: 1px solid var(--color-borde-fuerte);
+		font-size: 0.8rem;
+		font-weight: 600;
+		vertical-align: bottom;
+	}
+
+	.cat {
+		justify-content: center;
+		text-align: left;
+		line-height: 1.3;
+	}
+
+	.corto {
+		display: none;
+	}
+
+	tbody tr + tr > * {
+		border-top: 1px solid var(--color-borde);
+	}
+
+	.col-organismo {
+		text-align: left;
+	}
+
+	thead .col-organismo {
+		color: var(--color-tenue);
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	tbody th a {
+		display: flex;
+		flex-direction: column;
+		color: var(--color-titulo);
+		text-decoration: none;
+		line-height: 1.35;
+	}
+
+	tbody th strong {
+		font-size: 0.98rem;
+	}
+
+	tbody th span {
+		color: var(--color-tenue);
+		font-size: 0.8rem;
+		font-weight: 400;
+	}
+
+	tbody th a:hover strong {
+		color: var(--color-acento);
+		text-decoration: underline;
+	}
+
+	/* El número va dentro de un círculo del color de su categoría */
+	.celda {
+		display: inline-grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--c) 14%, white);
+		color: var(--c);
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+		text-decoration: none;
+	}
+
+	.celda:hover {
+		background: var(--c);
+		color: #ffffff;
+	}
+
+	.nada {
+		color: var(--color-borde-fuerte);
+	}
+
+	.pendientes {
+		margin-top: 14px;
+		color: var(--color-tenue);
+		font-size: 0.88rem;
+		line-height: 1.7;
+	}
+
+	@media (max-width: 760px) {
+		/* Columnas de ancho fijo para que las cuatro categorías entren sin scroll */
+		table {
+			table-layout: fixed;
+		}
+
+		th,
+		td {
+			padding: 10px 2px;
+		}
+
+		.col-organismo {
+			width: 30%;
+			padding-left: 14px;
+		}
+
+		.celda {
+			width: 30px;
+			height: 30px;
+		}
+
+		/* En pantallas chicas el encabezado usa el nombre corto, apilado */
+		.largo {
+			display: none;
+		}
+
+		.corto {
+			display: inline;
+		}
+
+		.cat {
+			flex-direction: column;
+			gap: 5px;
+			font-size: 0.66rem;
+			text-align: center;
+		}
+	}
+</style>

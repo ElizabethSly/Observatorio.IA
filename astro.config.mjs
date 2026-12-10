@@ -1,5 +1,5 @@
 // @ts-check
-import { readFileSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
@@ -9,24 +9,31 @@ import keystatic from '@keystatic/astro';
 const esDesarrollo = process.argv.includes('dev');
 
 // Direcciones viejas que siguen funcionando: redirigen a la nueva.
-// Las fichas de organismos internacionales antes vivían en /reguladores/<id>.
-const { items } = JSON.parse(
-  readFileSync(new URL('./src/data/reguladores.json', import.meta.url), 'utf8')
-);
-
 /** @type {Record<string, string>} */
 const redirects = {
-  '/Org_internacionales': '/organismos-internacionales',
+  '/reguladores': '/organismos',
+  '/organismos-internacionales': '/organismos#otro',
+  '/Org_internacionales': '/organismos#otro',
+  '/aplicaciones': '/iniciativas',
+  '/evolucion': '/cronologia',
+  '/contexto': '/cronologia',
+  '/acerca-del-observatorio': '/acerca',
 };
 
-for (const organismo of items) {
-  if (organismo.tipo !== 'regulador') {
-    redirects[`/reguladores/${organismo.id}`] = `/organismos-internacionales/${organismo.id}`;
-  }
+// Las fichas antes vivían en /reguladores/<id> y /organismos-internacionales/<id>.
+// Hay un archivo por organismo: su nombre (sin .yaml) es el id.
+const organismos = readdirSync(new URL('./src/content/organismos', import.meta.url))
+  .filter((archivo) => archivo.endsWith('.yaml'))
+  .map((archivo) => archivo.replace(/\.yaml$/, ''));
+
+for (const id of organismos) {
+  redirects[`/reguladores/${id}`] = `/organismos/${id}`;
+  redirects[`/organismos-internacionales/${id}`] = `/organismos/${id}`;
 }
 
 // https://astro.build/config
 export default defineConfig({
+  site: 'https://observatorio-ia-nuclear.netlify.app',
   integrations: esDesarrollo ? [react(), markdoc(), keystatic()] : [],
   output: 'static',
   redirects,

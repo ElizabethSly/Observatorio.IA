@@ -1,0 +1,90 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import PageHeader from "../../components/PageHeader.astro";
+import TarjetaOrganismo from "../../components/TarjetaOrganismo.astro";
+import { organismosPorTipo, plural } from "../../lib/datos";
+---
+
+<Layout
+	title="Organismos"
+	description="Reguladores nucleares y otros organismos relevados por el observatorio."
+>
+	<main class="page">
+		<PageHeader
+			title="Organismos"
+			intro="Los reguladores nucleares son el centro del relevamiento. Se suman otros organismos, internacionales y nacionales, cuyo trabajo sobre IA sirve de referencia."
+		>
+			{organismosPorTipo.length > 1 && (
+				<nav class="saltos" aria-label="Tipos de organismo">
+					{organismosPorTipo.map(({ tipo, organismos }) => (
+						<a href={`#${tipo.value}`}>
+							{tipo.plural} <span>{organismos.length}</span>
+						</a>
+					))}
+				</nav>
+			)}
+		</PageHeader>
+
+		{organismosPorTipo.map(({ tipo, organismos }) => (
+			<section class="seccion" id={tipo.value}>
+				<div class="seccion-titulo">
+					<h2>{tipo.plural}</h2>
+					<span>{plural(organismos.length, "organismo", "organismos")}</span>
+				</div>
+
+				<p class="descripcion">{tipo.descripcion}</p>
+
+				<ul class="grilla">
+					{organismos.map((o) => (
+						<TarjetaOrganismo organismo={o} />
+					))}
+				</ul>
+			</section>
+		))}
+	</main>
+</Layout>
+
+<style>
+	.saltos {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-top: 22px;
+	}
+
+	.saltos a {
+		padding: 6px 14px;
+		border: 1px solid var(--color-borde-fuerte);
+		border-radius: 999px;
+		background: var(--color-superficie);
+		color: var(--color-secundario);
+		font-size: 0.88rem;
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.saltos a:hover {
+		border-color: var(--tinta);
+		color: var(--tinta);
+	}
+
+	.saltos span {
+		margin-left: 4px;
+		color: var(--color-tenue);
+	}
+
+	.descripcion {
+		margin: -8px 0 18px;
+		color: var(--color-tenue);
+		font-size: 0.92rem;
+	}
+
+	.grilla {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		gap: 14px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+</style>

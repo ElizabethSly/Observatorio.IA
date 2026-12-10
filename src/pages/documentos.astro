@@ -1,64 +1,62 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import PageHeader from "../components/PageHeader.astro";
-import { organismos, rutaOrganismo } from "../lib/organismos";
+import Filtros from "../components/Filtros.astro";
+import FilaDocumento from "../components/FilaDocumento.astro";
+import { documentos, organismos } from "../lib/datos";
+import { TIPOS_DOCUMENTO } from "../lib/taxonomia";
 
-const documentos = organismos
-	.flatMap((o) =>
-		(o.documentos ?? []).map((d) => ({
-			...d,
-			origen: o.sigla || o.nombre,
-			origenEnlace: rutaOrganismo(o),
-		}))
-	)
-	.sort((a, b) => (b.anio ?? 0) - (a.anio ?? 0));
+const tiposUsados = new Set(documentos.map((d) => d.tipo));
+const conDocumentos = new Set(documentos.flatMap((d) => d.organismos.map((o) => o.id)));
+
+const facetas = [
+	{
+		nombre: "tipo",
+		label: "Tipo de documento",
+		estilo: "pestanas" as const,
+		todas: "Todos",
+		opciones: TIPOS_DOCUMENTO.filter((t) => tiposUsados.has(t.value)),
+	},
+	{
+		nombre: "organismo",
+		label: "Organismo",
+		todas: "Todos los organismos",
+		opciones: organismos
+			.filter((o) => conDocumentos.has(o.id))
+			.map((o) => ({ value: o.id, label: o.sigla ? `${o.sigla} · ${o.pais}` : o.nombre }))
+			.sort((a, b) => a.label.localeCompare(b.label, "es")),
+	},
+];
 ---
 
-<Layout title="Documentos">
+<Layout
+	title="Documentos"
+	description="Planes, guías, informes y normas sobre inteligencia artificial publicados por organismos del sector nuclear."
+>
 	<main class="page">
 		<PageHeader
 			title="Documentos"
-			intro="Informes, normas, guías, publicaciones y otros documentos de referencia de los organismos del observatorio."
+			intro="La biblioteca del observatorio: planes, guías, informes y normas publicados por los organismos, con enlace a la fuente original."
 		/>
 
-		<section class="content">
-			<div class="section-heading">
-				<h2>Biblioteca</h2>
-				<span>{documentos.length} registros</span>
-			</div>
-
+		<section class="seccion">
 			{documentos.length === 0 ? (
-				<p class="empty">Todavía no hay documentos cargados.</p>
+				<p class="vacio">Todavía no hay documentos publicados.</p>
 			) : (
-				<div class="doc-list">
-					{documentos.map((doc) => (
-						<article class="row">
-							<div class="row-main">
-								<p class="kicker">
-									<a href={doc.origenEnlace}>{doc.origen}</a>
-								</p>
-								<h3>{doc.titulo}</h3>
-								<div class="links">
-									{doc.archivo && (
-										<a class="source" href={doc.archivo} download>
-											Descargar archivo
-										</a>
-									)}
-									{doc.enlace && (
-										<a class="source externo" href={doc.enlace} target="_blank" rel="noopener noreferrer">
-											Abrir enlace
-										</a>
-									)}
-								</div>
-							</div>
+				<>
+					<Filtros
+						lista="lista-documentos"
+						facetas={facetas}
+						buscar="Filtrar por palabra…"
+						unidad={["documento", "documentos"]}
+					/>
 
-							<div class="chips">
-								{doc.tipo && <span class="chip">{doc.tipo}</span>}
-								{doc.anio && <span class="chip">{doc.anio}</span>}
-							</div>
-						</article>
-					))}
-				</div>
+					<ul class="panel" id="lista-documentos">
+						{documentos.map((d) => (
+							<FilaDocumento documento={d} conIniciativas />
+						))}
+					</ul>
+				</>
 			)}
 		</section>
 	</main>

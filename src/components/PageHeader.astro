@@ -1,7 +1,7 @@
 ---
 // Encabezado común de las páginas internas: migas de pan, título e
 // introducción. Lo que se ponga adentro (<PageHeader>…</PageHeader>)
-// aparece debajo de la introducción; lo usa /buscar para su buscador.
+// aparece debajo de la introducción.
 import Migas from "./Migas.astro";
 
 interface Props {
@@ -9,17 +9,15 @@ interface Props {
 	intro?: string;
 	/** Ruta de migas sin "Inicio". Si no se pasa, se usa el título. */
 	migas?: { label: string; href?: string }[];
-	/** "grande" para portadas de sección, "medio" para el resto. */
-	size?: "grande" | "medio";
 }
 
-const { title, intro, migas = [{ label: title }], size = "grande" } = Astro.props;
+const { title, intro, migas = [{ label: title }] } = Astro.props;
 ---
 
 <header class="page-header">
 	<Migas items={migas} />
 
-	<h1 class={size}>{title}</h1>
+	<h1>{title}</h1>
 
 	{intro && <p class="intro">{intro}</p>}
 
@@ -27,40 +25,17 @@ const { title, intro, migas = [{ label: title }], size = "grande" } = Astro.prop
 </header>
 
 <style>
-	.page-header {
-		padding-bottom: 50px;
-		border-bottom: 1px solid var(--color-borde);
-	}
-
 	h1 {
-		max-width: 850px;
-		margin: 0;
-		line-height: 1.05;
-	}
-
-	h1.grande {
-		font-size: clamp(2.6rem, 6vw, 4.4rem);
-	}
-
-	h1.medio {
-		font-size: clamp(2.2rem, 5vw, 3.4rem);
+		max-width: 820px;
+		font-size: clamp(2rem, 4.4vw, 2.9rem);
+		line-height: 1.1;
 	}
 
 	.intro {
-		max-width: 700px;
-		margin: 26px 0 0;
-		font-size: 1.15rem;
+		max-width: 680px;
+		margin-top: 14px;
+		font-size: 1.08rem;
 		color: var(--color-secundario);
-		line-height: 1.7;
-	}
-
-	@media (max-width: 650px) {
-		.page-header {
-			padding-bottom: 36px;
-		}
-
-		.intro {
-			font-size: 1.05rem;
-		}
+		line-height: 1.65;
 	}
 </style>

@@ -1,30 +1,51 @@
 /* ──────────────────────────────────────────────────────────────
    Estilos globales del Observatorio.
-   Todo lo que se repite entre páginas vive acá: variables de
-   diseño, tipografía base y las clases compartidas de listados.
+   Acá viven las variables de diseño y las piezas que se repiten
+   entre páginas (paneles, filas de listado, etiquetas, filtros).
    Lo propio de una sola página queda en el <style> de esa página.
    ────────────────────────────────────────────────────────────── */
 
 :root {
-	/* Colores */
-	--color-fondo: #ffffff;
-	--color-fondo-suave: #f8fafc;
-	--color-texto: #202020;
-	--color-titulo: #111111;
-	--color-secundario: #555555;
-	--color-tenue: #666666;
-	--color-acento: #2563eb;
-	--color-acento-oscuro: #1d4ed8;
-	--color-borde: #e5e7eb;
-	--color-borde-fuerte: #d1d5db;
+	/* Tinta: el azul casi negro del encabezado, la portada y los títulos */
+	--tinta: #0f1c2b;
+	--tinta-suave: #1a2c40;
+
+	/* Superficies */
+	--color-fondo: #f6f5f1;
+	--color-superficie: #ffffff;
+	--color-fondo-suave: #efede7;
+	--color-borde: #e2dfd6;
+	--color-borde-fuerte: #cbc7bb;
+
+	/* Texto */
+	--color-texto: #1d2733;
+	--color-titulo: var(--tinta);
+	--color-secundario: #46515e;
+	--color-tenue: #5d6876;
+
+	/* Acento. "Brillo" es el mismo azul pensado para fondo oscuro. */
+	--color-acento: #0f5fb8;
+	--color-acento-oscuro: #0b4a91;
+	--color-brillo: #6ccbff;
+
+	/* Un color por categoría de iniciativa (ver src/lib/taxonomia.ts) */
+	--cat-estrategia: #1d5fbf;
+	--cat-aplicacion: #0f7a6c;
+	--cat-regulacion: #a85d00;
+	--cat-cooperacion: #6b46b5;
+	--cat-contexto: #5d6876;
+
+	--color-borrador: #8a4b00;
+	--color-borrador-fondo: #fdf1dc;
 
 	/* Tipografías: cambiar acá para cambiar todo el sitio */
 	--fuente-texto: "Inter Variable", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
 	--fuente-titulos: "Source Serif 4 Variable", Georgia, "Times New Roman", serif;
 
 	/* Medidas */
-	--ancho-pagina: 1100px;
+	--ancho-pagina: 1120px;
 	--margen-x: 32px;
+	--radio: 8px;
 }
 
 @media (max-width: 650px) {
@@ -37,6 +58,11 @@
 *::before,
 *::after {
 	box-sizing: border-box;
+}
+
+/* Sin esto, un display: flex le gana al atributo hidden que usan los filtros */
+[hidden] {
+	display: none !important;
 }
 
 html {
@@ -56,6 +82,7 @@ body {
 	min-height: 100vh;
 	margin: 0;
 	font-family: var(--fuente-texto);
+	font-size: 1rem;
 	background: var(--color-fondo);
 	color: var(--color-texto);
 	line-height: 1.6;
@@ -74,19 +101,26 @@ h1,
 h2,
 h3,
 h4 {
+	margin: 0;
 	color: var(--color-titulo);
+	line-height: 1.25;
 }
 
 h1,
 h2 {
 	font-family: var(--fuente-titulos);
 	font-weight: 600;
-	letter-spacing: -0.02em;
+	letter-spacing: -0.015em;
 	text-wrap: balance;
+}
+
+p {
+	margin: 0;
 }
 
 a {
 	color: var(--color-acento);
+	text-underline-offset: 3px;
 }
 
 a:hover {
@@ -138,133 +172,220 @@ a:hover {
 /* ── Estructura de página ── */
 
 .page {
+	width: 100%;
 	max-width: var(--ancho-pagina);
 	margin: 0 auto;
-	padding: 32px var(--margen-x) 100px;
+	padding: 28px var(--margen-x) 96px;
 }
 
 .page--angosta {
-	max-width: 900px;
+	max-width: 860px;
 }
 
-.eyebrow {
-	margin: 0 0 18px;
-	font-size: 0.75rem;
-	font-weight: 700;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--color-acento);
+.seccion {
+	margin-top: 44px;
 }
 
-.content {
-	padding-top: 45px;
-}
-
-.section-heading {
+.seccion-titulo {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: baseline;
 	justify-content: space-between;
-	gap: 20px;
-	margin-bottom: 20px;
+	gap: 4px 16px;
+	margin-bottom: 16px;
 }
 
-.section-heading h2 {
-	margin: 0;
-	font-size: 1.8rem;
+.seccion-titulo h2 {
+	font-size: 1.5rem;
 }
 
-.section-heading span {
+.seccion-titulo span,
+.seccion-titulo a {
 	color: var(--color-tenue);
-	font-size: 0.85rem;
+	font-size: 0.875rem;
 	white-space: nowrap;
 }
 
-.empty {
-	margin: 0;
+.seccion-titulo a {
+	color: var(--color-acento);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.seccion-titulo a:hover {
+	text-decoration: underline;
+}
+
+/* Rótulo chico en mayúsculas */
+.eyebrow {
+	font-size: 0.72rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--color-acento);
+}
+
+.vacio {
+	padding: 28px 24px;
+	border: 1px dashed var(--color-borde-fuerte);
+	border-radius: var(--radio);
 	color: var(--color-tenue);
 }
 
-/* ── Piezas de los listados ── */
+/* ── Panel: la tarjeta blanca que contiene un listado ── */
 
-/* Etiqueta chica en mayúsculas arriba de un título (país, organismo…) */
-.kicker {
-	margin: 0 0 8px;
-	color: var(--color-acento);
-	font-size: 0.8rem;
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.08em;
+.panel {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	background: var(--color-superficie);
+	border: 1px solid var(--color-borde);
+	border-radius: var(--radio);
 }
 
-.kicker a {
+/* ── Fila de un listado (iniciativas, documentos) ── */
+
+.fila {
+	position: relative;
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 24px;
+	padding: 20px 24px;
+}
+
+/* Separador solo si hay una fila visible antes (los filtros ocultan filas) */
+.fila:not([hidden]) ~ .fila {
+	border-top: 1px solid var(--color-borde);
+}
+
+.fila-cuerpo {
+	min-width: 0;
+	max-width: 720px;
+}
+
+.fila-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 2px 0;
+	margin-bottom: 6px;
+	color: var(--color-tenue);
+	font-size: 0.8rem;
+}
+
+.fila-meta > * + *:not(.chip)::before {
+	content: "·";
+	margin: 0 8px;
+	color: var(--color-borde-fuerte);
+}
+
+.fila-meta > .chip {
+	margin-left: 10px;
+}
+
+/* Una fila sin datos arriba del título no deja el hueco */
+.fila-meta:empty {
+	display: none;
+}
+
+.fila-meta strong {
+	color: var(--color-secundario);
+	font-weight: 600;
+}
+
+.fila h3 {
+	font-size: 1.08rem;
+	font-weight: 600;
+	line-height: 1.35;
+}
+
+.fila h3 a {
 	color: inherit;
 	text-decoration: none;
 }
 
-.kicker a:hover {
+.fila h3 a:hover {
+	color: var(--color-acento);
 	text-decoration: underline;
 }
 
-/* Fila de un listado: contenido a la izquierda, etiquetas a la derecha */
-.row {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 30px;
-	padding: 28px 0;
-	border-top: 1px solid var(--color-borde-fuerte);
-}
-
-.row-main {
-	max-width: 750px;
-}
-
-.row h3 {
-	margin: 0 0 10px;
-	font-size: 1.3rem;
-	line-height: 1.3;
-}
-
-.description {
-	margin: 0 0 12px;
+.fila-resumen {
+	margin-top: 6px;
 	color: var(--color-secundario);
-	line-height: 1.7;
+	font-size: 0.94rem;
+	line-height: 1.6;
 }
 
-.description:last-child {
-	margin-bottom: 0;
-}
-
-.chips {
+.fila-lado {
 	display: flex;
-	flex-wrap: wrap;
-	justify-content: flex-end;
-	gap: 8px;
+	flex: 0 0 auto;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 6px;
+}
+
+/* ── Etiquetas ── */
+
+/* Categoría: punto de color + nombre. El color llega en --c. */
+.cat {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	color: var(--color-secundario);
+	font-weight: 600;
+}
+
+.cat::before,
+.punto {
+	content: "";
+	display: inline-block;
+	flex: 0 0 auto;
+	width: 9px;
+	height: 9px;
+	border-radius: 50%;
+	background: var(--c, var(--color-tenue));
+}
+
+.cat::before {
+	margin: 0;
 }
 
 .chip {
 	display: inline-block;
-	padding: 4px 10px;
+	padding: 3px 10px;
 	border: 1px solid var(--color-borde-fuerte);
-	border-radius: 3px;
+	border-radius: 999px;
+	background: var(--color-superficie);
 	color: var(--color-secundario);
-	font-size: 0.78rem;
+	font-size: 0.76rem;
+	font-weight: 500;
+	line-height: 1.5;
 	white-space: nowrap;
 }
 
-/* Los valores vienen en minúscula desde los datos ("en curso") */
-.chip::first-letter {
-	text-transform: uppercase;
+/* Estados: cuanto más avanzada la iniciativa, más lleno el chip */
+.chip[data-estado="implementada"] {
+	border-color: var(--tinta);
+	background: var(--tinta);
+	color: #ffffff;
 }
 
-.links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 18px;
+.chip[data-estado="piloto"],
+.chip[data-estado="en-desarrollo"] {
+	border-color: var(--color-acento);
+	color: var(--color-acento-oscuro);
 }
 
-.source {
-	font-size: 0.9rem;
+.chip[data-estado="anunciada"] {
+	border-style: dashed;
+}
+
+.chip--borrador {
+	border-color: transparent;
+	background: var(--color-borrador-fondo);
+	color: var(--color-borrador);
+	font-weight: 600;
 }
 
 /* Enlaces que abren otro sitio */
@@ -273,17 +394,106 @@ a:hover {
 	font-size: 0.85em;
 }
 
+.boton {
+	display: inline-block;
+	padding: 9px 16px;
+	border: 1px solid var(--color-acento);
+	border-radius: 6px;
+	background: var(--color-superficie);
+	color: var(--color-acento);
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.boton:hover {
+	background: var(--color-acento);
+	color: #ffffff;
+}
+
+/* ── Texto corrido (detalle de una iniciativa, acerca de) ── */
+
+.prosa p {
+	max-width: 68ch;
+	color: var(--color-texto);
+	line-height: 1.75;
+}
+
+.prosa p + p {
+	margin-top: 1em;
+}
+
+/* ── Ficha: contenido principal + columna de datos ── */
+
+.ficha {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 280px;
+	gap: 48px;
+	align-items: start;
+	margin-top: 36px;
+}
+
+.datos {
+	position: sticky;
+	top: 24px;
+	margin: 0;
+	padding: 6px 20px;
+	background: var(--color-superficie);
+	border: 1px solid var(--color-borde);
+	border-radius: var(--radio);
+	font-size: 0.9rem;
+}
+
+.datos > div {
+	padding: 12px 0;
+}
+
+.datos > div + div {
+	border-top: 1px solid var(--color-borde);
+}
+
+.datos dt {
+	margin-bottom: 2px;
+	color: var(--color-tenue);
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+}
+
+.datos dd {
+	margin: 0;
+	color: var(--color-texto);
+}
+
+.datos dd + dd {
+	margin-top: 2px;
+}
+
+@media (max-width: 860px) {
+	.ficha {
+		grid-template-columns: 1fr;
+		gap: 28px;
+	}
+
+	.datos {
+		position: static;
+	}
+}
+
 @media (max-width: 650px) {
 	.page {
-		padding: 24px var(--margen-x) 80px;
+		padding: 20px var(--margen-x) 72px;
 	}
 
-	.row {
+	.fila {
 		flex-direction: column;
-		gap: 15px;
+		gap: 12px;
+		padding: 18px;
 	}
 
-	.chips {
-		justify-content: flex-start;
+	.fila-lado {
+		flex-direction: row;
+		align-items: center;
 	}
 }

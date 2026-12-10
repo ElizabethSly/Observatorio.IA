@@ -1,106 +1,91 @@
 ---
-const esInicio = Astro.url.pathname === "/";
+import { secciones, acercaDe } from "../lib/navegacion";
+
+// En el build las rutas terminan en "/" y en desarrollo no: se normaliza.
+const ruta = Astro.url.pathname.replace(/\/$/, "") || "/";
+const activa = (href: string) => ruta === href || ruta.startsWith(`${href}/`);
+const actual = (href: string) => (activa(href) ? "page" : undefined);
 ---
 
 <header class="site-header">
 	<div class="header-inner">
-		<div class="left">
-			{!esInicio && (
-				<button type="button" class="back-btn" data-back aria-label="Volver a la página anterior">
-					← Volver
-				</button>
-			)}
+		<a href="/" class="brand">
+			<span class="brand-small">OBSERVATORIO IA + Nuclear</span>
+			<span class="brand-name">IA en el sector nuclear</span>
+		</a>
 
-			<a href="/" class="brand">
-				<span class="brand-small">OBSERVATORIO IA + Nuclear</span>
-				<span class="brand-name">IA en el sector nuclear</span>
+		<button
+			type="button"
+			class="menu-btn"
+			aria-expanded="false"
+			aria-controls="menu-principal"
+			data-menu-btn
+		>
+			<span class="menu-icono" aria-hidden="true"></span>
+			Menú
+		</button>
+
+		<nav id="menu-principal" class="site-nav" aria-label="Principal" data-menu>
+			{secciones.map((s) => (
+				<a href={s.href} aria-current={actual(s.href)}>
+					{s.corto ?? s.label}
+				</a>
+			))}
+
+			<a href={acercaDe.href} aria-current={actual(acercaDe.href)}>
+				{acercaDe.corto}
 			</a>
-		</div>
 
-
-		<nav>
-			<a href="/">Inicio</a>
-			<a href="/buscar">Buscar</a>
-			<a href="/#explorar">Explorar</a>
-			<a href="/documentos">Documentos</a>
-			<a href="/acerca-del-observatorio">Acerca de</a>
+			<a href="/buscar" class="nav-buscar" aria-current={actual("/buscar")}>
+				<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+					<circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+					<path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+				</svg>
+				<span class="nav-buscar-texto">Buscar</span>
+			</a>
 		</nav>
 	</div>
 </header>
 
 <script>
-	document.querySelectorAll("[data-back]").forEach((boton) => {
-		boton.addEventListener("click", () => {
-			if (window.history.length > 1) {
-				window.history.back();
-			} else {
-				window.location.href = "/";
-			}
-		});
+	const boton = document.querySelector("[data-menu-btn]");
+	const menu = document.querySelector("[data-menu]");
+
+	boton?.addEventListener("click", () => {
+		const abierto = menu?.classList.toggle("abierto") ?? false;
+		boton.setAttribute("aria-expanded", String(abierto));
 	});
 </script>
 
 <style>
 	.site-header {
-		position: relative;
-		border-bottom: 1px solid #e5e7eb;
-		background: #ffffff;
+		border-bottom: 1px solid var(--color-borde);
+		background: var(--color-fondo);
 	}
 
 	.header-inner {
-		max-width: 1100px;
+		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 18px 32px;
+		padding: 16px var(--margen-x);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 30px;
-	}
-
-	.left {
-		display: flex;
-		align-items: center;
-		gap: 20px;
-	}
-
-	.back-btn {
-		position: absolute;
-		left: 20px;
-		top: 50%;
-		transform: translateY(-50%);
-		padding: 0;
-		border: none;
-		background: none;
-		color: #9ca3af;
-		font: inherit;
-		font-size: 0.8rem;
-		cursor: pointer;
-		white-space: nowrap;
-	}
-
-	@media (max-width: 1250px) {
-		.back-btn {
-			position: static;
-			transform: none;
-		}
-	}
-
-	.back-btn:hover {
-		color: #2563EB;
+		gap: 24px;
 	}
 
 	.brand {
 		display: flex;
 		flex-direction: column;
 		text-decoration: none;
-		color: #111111;
+		color: var(--color-titulo);
 	}
 
 	.brand-small {
 		font-size: 0.68rem;
 		font-weight: 700;
 		letter-spacing: 0.18em;
-		color: #2563EB;
+		color: var(--color-acento);
+		white-space: nowrap;
 	}
 
 	.brand-name {
@@ -109,51 +94,140 @@ const esInicio = Astro.url.pathname === "/";
 		margin-top: 2px;
 	}
 
-	nav {
+	.site-nav {
 		display: flex;
-		gap: 24px;
+		align-items: center;
+		gap: 22px;
 	}
 
-	nav a {
+	.site-nav a {
+		padding: 6px 0;
+		border-bottom: 2px solid transparent;
 		color: #333333;
 		text-decoration: none;
 		font-size: 0.9rem;
+		white-space: nowrap;
 	}
 
-	nav a:hover {
-		color: #2563EB;
+	.site-nav a:hover {
+		color: var(--color-acento);
 	}
 
-	/* Mobile: la marca (y "Volver") ocupan la primera fila y el menú
-	   pasa a una segunda fila completa, así nada compite por el ancho. */
-	@media (max-width: 650px) {
+	/* Página en la que está parado el usuario */
+	.site-nav a[aria-current="page"] {
+		color: var(--color-acento);
+		border-bottom-color: var(--color-acento);
+	}
+
+	.nav-buscar {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	/* En escritorio "Buscar" es solo la lupa; el texto queda para lectores de pantalla */
+	.nav-buscar-texto {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0, 0, 0, 0);
+		white-space: nowrap;
+	}
+
+	.menu-btn {
+		display: none;
+		align-items: center;
+		gap: 10px;
+		padding: 8px 12px;
+		border: 1px solid var(--color-borde-fuerte);
+		border-radius: 4px;
+		background: var(--color-fondo);
+		color: var(--color-titulo);
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+	}
+
+	/* Las tres rayitas del ícono de menú */
+	.menu-icono,
+	.menu-icono::before,
+	.menu-icono::after {
+		display: block;
+		width: 16px;
+		height: 2px;
+		background: currentColor;
+	}
+
+	.menu-icono {
+		position: relative;
+	}
+
+	.menu-icono::before,
+	.menu-icono::after {
+		content: "";
+		position: absolute;
+		left: 0;
+	}
+
+	.menu-icono::before {
+		top: -5px;
+	}
+
+	.menu-icono::after {
+		top: 5px;
+	}
+
+	/* Tablet y mobile: el menú se pliega detrás del botón "Menú" */
+	@media (max-width: 1000px) {
 		.header-inner {
-			padding: 12px 20px;
 			flex-wrap: wrap;
-			gap: 8px 12px;
+			gap: 0 16px;
+			padding-top: 12px;
+			padding-bottom: 12px;
 		}
 
-		.left {
-			gap: 10px;
+		:global(.js) .menu-btn {
+			display: inline-flex;
 		}
 
-		.brand-small {
-			white-space: nowrap;
+		.site-nav {
+			flex-basis: 100%;
+			flex-direction: column;
+			align-items: stretch;
+			gap: 0;
+			margin-top: 12px;
 		}
 
-		.brand-name {
+		/* Sin JavaScript el menú queda siempre desplegado */
+		:global(.js) .site-nav:not(.abierto) {
 			display: none;
 		}
 
-		nav {
-			flex-basis: 100%;
-			flex-wrap: wrap;
-			gap: 4px 16px;
+		.site-nav a {
+			padding: 13px 0;
+			border-bottom: none;
+			border-top: 1px solid var(--color-borde);
+			font-size: 1rem;
 		}
 
-		nav a {
-			font-size: 0.85rem;
-			white-space: nowrap;
+		.site-nav a[aria-current="page"] {
+			font-weight: 600;
+		}
+
+		.nav-buscar-texto {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip: auto;
+		}
+	}
+
+	@media (max-width: 650px) {
+		.brand-name {
+			display: none;
 		}
 	}
 </style>

@@ -1,43 +1,46 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import regs from "../data/reguladores.json";
-import apps from "../data/aplicaciones.json";
-import ctx from "../data/contexto.json";
+import PageHeader from "../components/PageHeader.astro";
+import Buscador from "../components/Buscador.astro";
+import { organismos, etiquetaTipo, rutaOrganismo } from "../lib/organismos";
+import { casos, hechos } from "../lib/registros";
 
+// Índice de búsqueda: se arma al construir el sitio y viaja a la página
+// como una lista plana. El filtrado ocurre en el navegador (script de abajo).
 const registros = [
-	...regs.items.map((o) => ({
-		tipo: o.tipo === "internacional" ? "Organismo internacional" : "Regulador",
+	...organismos.map((o) => ({
+		tipo: etiquetaTipo(o),
 		titulo: o.nombre,
 		detalle: [o.sigla, o.pais].filter(Boolean).join(" · "),
 		texto: o.descripcion ?? "",
-		enlace: `/reguladores/${o.id}`,
+		enlace: rutaOrganismo(o),
 	})),
-	...regs.items.flatMap((o) =>
+	...organismos.flatMap((o) =>
 		(o.iniciativas ?? []).map((i) => ({
 			tipo: "Iniciativa",
 			titulo: i.titulo,
 			detalle: o.sigla || o.nombre,
 			texto: i.descripcion ?? "",
-			enlace: `/reguladores/${o.id}`,
+			enlace: rutaOrganismo(o),
 		}))
 	),
-	...regs.items.flatMap((o) =>
+	...organismos.flatMap((o) =>
 		(o.documentos ?? []).map((d) => ({
 			tipo: "Documento",
 			titulo: d.titulo,
 			detalle: o.sigla || o.nombre,
 			texto: "",
-			enlace: `/reguladores/${o.id}`,
+			enlace: rutaOrganismo(o),
 		}))
 	),
-	...apps.items.map((c) => ({
+	...casos.map((c) => ({
 		tipo: "Caso de aplicación",
 		titulo: c.titulo,
 		detalle: c.organismo ?? "",
 		texto: c.descripcion ?? "",
 		enlace: "/aplicaciones",
 	})),
-	...ctx.items.map((h) => ({
+	...hechos.map((h) => ({
 		tipo: "Contexto",
 		titulo: h.titulo,
 		detalle: h.fecha ?? "",
@@ -47,148 +50,114 @@ const registros = [
 ];
 ---
 
-<Layout title="Buscar | Observatorio de IA y Regulación Nuclear">
+<Layout title="Buscar">
 	<main class="page">
-		<header class="page-header">
-			<p class="eyebrow">BUSCAR</p>
-			<h1>Buscar en el observatorio</h1>
-
-			<form class="search-box" action="/buscar" method="get">
-				<input
-					id="q"
-					name="q"
-					type="search"
-					placeholder="Organismos, iniciativas, documentos..."
-					aria-label="Buscar en el observatorio"
-				/>
-				<button type="submit">Buscar</button>
-			</form>
-		</header>
+		<PageHeader title="Buscar en el observatorio" migas={[{ label: "Buscar" }]} size="medio">
+			<div class="buscador">
+				<Buscador autofocus />
+			</div>
+		</PageHeader>
 
 		<section class="content">
-			<p id="resumen" class="summary"></p>
+			<p id="resumen" class="summary" role="status" aria-live="polite"></p>
 			<div id="resultados" class="lista"></div>
 		</section>
 	</main>
 </Layout>
 
 <script define:vars={{ registros }}>
+	// Minúsculas y sin acentos, para que "energia" encuentre "Energía"
 	const normalizar = (t) =>
 		String(t ?? "")
 			.toLowerCase()
 			.normalize("NFD")
-			.replace(/[\u0300-\u036f]/g, "");
+			.replace(/[̀-ͯ]/g, "");
 
-	const params = new URLSearchParams(window.location.search);
-	const consulta = (params.get("q") ?? "").trim();
+	const indice = registros.map((r) => ({
+		...r,
+		buscable: normalizar([r.titulo, r.detalle, r.texto, r.tipo].join(" ")),
+	}));
 
 	const input = document.getElementById("q");
 	const resumen = document.getElementById("resumen");
 	const lista = document.getElementById("resultados");
 
-	input.value = consulta;
+	function crearResultado(r) {
+		const a = document.createElement("a");
+		a.className = "resultado";
+		a.href = r.enlace;
 
-	if (!consulta) {
-		resumen.textContent = "Escribí una palabra para buscar.";
-	} else {
+		const meta = document.createElement("span");
+		meta.className = "r-meta";
+		meta.textContent = r.detalle ? `${r.tipo} · ${r.detalle}` : r.tipo;
+
+		const titulo = document.createElement("span");
+		titulo.className = "r-titulo";
+		titulo.textContent = r.titulo;
+
+		a.append(meta, titulo);
+
+		if (r.texto) {
+			const desc = document.createElement("span");
+			desc.className = "r-texto";
+			desc.textContent = r.texto;
+			a.append(desc);
+		}
+
+		return a;
+	}
+
+	function buscar(consulta) {
+		if (!consulta) {
+			resumen.textContent = `Escribí una palabra para buscar entre los ${indice.length} registros del observatorio.`;
+			lista.replaceChildren();
+			return;
+		}
+
 		const palabras = normalizar(consulta).split(/\s+/).filter(Boolean);
-
-		const resultados = registros.filter((r) => {
-			const texto = normalizar(
-				[r.titulo, r.detalle, r.texto, r.tipo].join(" ")
-			);
-			return palabras.every((p) => texto.includes(p));
-		});
+		const resultados = indice.filter((r) =>
+			palabras.every((p) => r.buscable.includes(p))
+		);
 
 		resumen.textContent =
 			resultados.length === 0
 				? `No se encontraron resultados para "${consulta}".`
 				: `${resultados.length} resultado${resultados.length === 1 ? "" : "s"} para "${consulta}".`;
 
-		for (const r of resultados) {
-			const a = document.createElement("a");
-			a.className = "resultado";
-			a.href = r.enlace;
-
-			const meta = document.createElement("span");
-			meta.className = "r-meta";
-			meta.textContent = r.detalle ? `${r.tipo} · ${r.detalle}` : r.tipo;
-
-			const titulo = document.createElement("span");
-			titulo.className = "r-titulo";
-			titulo.textContent = r.titulo;
-
-			a.append(meta, titulo);
-
-			if (r.texto) {
-				const desc = document.createElement("span");
-				desc.className = "r-texto";
-				desc.textContent = r.texto;
-				a.append(desc);
-			}
-
-			lista.append(a);
-		}
+		lista.replaceChildren(...resultados.map(crearResultado));
 	}
+
+	// Al entrar: toma la consulta de la URL (/buscar?q=…)
+	const inicial = (new URLSearchParams(window.location.search).get("q") ?? "").trim();
+	input.value = inicial;
+	buscar(inicial);
+
+	// Mientras se escribe: filtra al instante y deja la consulta en la URL,
+	// así el resultado se puede compartir o recuperar con "atrás".
+	input.addEventListener("input", () => {
+		const consulta = input.value.trim();
+		const url = new URL(window.location.href);
+
+		if (consulta) {
+			url.searchParams.set("q", consulta);
+		} else {
+			url.searchParams.delete("q");
+		}
+
+		window.history.replaceState(null, "", url);
+		buscar(consulta);
+	});
+
+	// Enter ya no recarga la página: los resultados están a la vista
+	input.form.addEventListener("submit", (evento) => {
+		evento.preventDefault();
+		input.blur();
+	});
 </script>
 
 <style>
-	.page {
-		max-width: 1100px;
-		margin: 0 auto;
-		padding: 80px 32px 100px;
-	}
-
-	.page-header {
-		max-width: 850px;
-		padding-bottom: 50px;
-		border-bottom: 1px solid #e5e7eb;
-	}
-
-	.eyebrow {
-		margin: 0 0 20px;
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		color: #2563eb;
-	}
-
-	h1 {
-		margin: 0 0 30px;
-		font-size: clamp(2.2rem, 5vw, 3.5rem);
-		line-height: 1.1;
-		letter-spacing: -0.03em;
-	}
-
-	.search-box {
-		display: flex;
-		max-width: 800px;
-	}
-
-	.search-box input {
-		flex: 1;
-		min-width: 0;
-		padding: 16px 18px;
-		border: 1px solid #d1d5db;
-		border-right: none;
-		font: inherit;
-		font-size: 0.95rem;
-		outline: none;
-	}
-
-	.search-box input:focus {
-		border-color: #2563eb;
-	}
-
-	.search-box button {
-		padding: 0 24px;
-		border: none;
-		background: #2563eb;
-		color: #ffffff;
-		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 600;
-		cursor: pointer;
+	.buscador {
+		margin-top: 30px;
 	}
 
 	.content {
@@ -197,25 +166,26 @@ const registros = [
 
 	.summary {
 		margin: 0 0 20px;
-		color: #666;
+		color: var(--color-tenue);
 	}
 
 	.lista {
 		max-width: 800px;
 	}
 
+	/* Los resultados se crean con JavaScript, por eso van como :global */
 	:global(.resultado) {
 		display: block;
 		padding: 22px 0;
-		border-top: 1px solid #d1d5db;
+		border-top: 1px solid var(--color-borde-fuerte);
 		text-decoration: none;
-		color: #202020;
+		color: var(--color-texto);
 	}
 
 	:global(.r-meta) {
 		display: block;
 		margin-bottom: 6px;
-		color: #2563eb;
+		color: var(--color-acento);
 		font-size: 0.78rem;
 		font-weight: 700;
 		text-transform: uppercase;
@@ -224,6 +194,7 @@ const registros = [
 
 	:global(.r-titulo) {
 		display: block;
+		color: var(--color-titulo);
 		font-size: 1.2rem;
 		font-weight: 600;
 	}
@@ -231,17 +202,11 @@ const registros = [
 	:global(.r-texto) {
 		display: block;
 		margin-top: 6px;
-		color: #555;
+		color: var(--color-secundario);
 		line-height: 1.6;
 	}
 
 	:global(.resultado:hover .r-titulo) {
-		color: #2563eb;
-	}
-
-	@media (max-width: 650px) {
-		.page {
-			padding: 60px 20px 80px;
-		}
+		color: var(--color-acento);
 	}
 </style>

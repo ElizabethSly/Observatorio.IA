@@ -1,12 +1,10 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Hero from "../components/Hero.astro";
-import datos from "../data/reguladores.json";
+import { organismos, reguladores, rutaOrganismo } from "../lib/organismos";
+import { casos, hechos } from "../lib/registros";
 
-const organismos = datos.items;
-const paises = new Set(
-	organismos.filter((o) => o.tipo === "regulador").map((o) => o.pais)
-).size;
+const paises = new Set(reguladores.map((o) => o.pais)).size;
 const iniciativas = organismos.reduce(
 	(total, o) => total + (o.iniciativas?.length ?? 0),
 	0
@@ -16,9 +14,6 @@ const documentos = organismos.reduce(
 	0
 );
 
-import aplicacionesDatos from "../data/aplicaciones.json";
-import contextoDatos from "../data/contexto.json";
-
 const novedades = [
 	...organismos.flatMap((o) =>
 		(o.iniciativas ?? []).map((i) => ({
@@ -27,7 +22,7 @@ const novedades = [
 			origen: o.sigla || o.nombre,
 			anio: i.anio,
 			fecha: i.anio ? `${i.anio}-00-00` : "",
-			enlace: `/reguladores/${o.id}`,
+			enlace: rutaOrganismo(o),
 		}))
 	),
 	...organismos.flatMap((o) =>
@@ -40,7 +35,7 @@ const novedades = [
 			enlace: "/documentos",
 		}))
 	),
-	...aplicacionesDatos.items.map((c) => ({
+	...casos.map((c) => ({
 		tipo: "Caso de aplicación",
 		titulo: c.titulo,
 		origen: c.organismo,
@@ -48,7 +43,7 @@ const novedades = [
 		fecha: c.anio ? `${c.anio}-00-00` : "",
 		enlace: "/aplicaciones",
 	})),
-	...contextoDatos.items.map((h) => ({
+	...hechos.map((h) => ({
 		tipo: "Contexto",
 		titulo: h.titulo,
 		origen: "",
@@ -65,23 +60,6 @@ const novedades = [
 	<Hero />
 
 	<main>
-		<section class="search-section">
-			<p class="eyebrow">BUSCAR</p>
-
-			<h2>Buscar en el observatorio</h2>
-
-			<form class="search-box" action="/buscar" method="get">
-				<input
-					type="search"
-					name="q"
-					placeholder="Organismos, iniciativas, documentos..."
-					aria-label="Buscar en el observatorio"
-				/>
-
-				<button type="submit">Buscar</button>
-			</form>
-		</section>
-
 		<section class="indicators" id="indicadores">
 	<p class="eyebrow">EL OBSERVATORIO EN CIFRAS</p>
 
@@ -122,7 +100,7 @@ const novedades = [
 					</p>
 				</a>
 
-				<a href="/Org_internacionales" class="explore-item">
+				<a href="/organismos-internacionales" class="explore-item">
 					<h3>Organismos internacionales</h3>
 					<p>
 						Organizaciones internacionales relevantes para el
@@ -191,72 +169,38 @@ const novedades = [
 
 <style>
 	main {
-		max-width: 1100px;
+		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 0 32px 100px;
+		padding: 0 var(--margen-x) 90px;
 	}
 
 	section {
-		padding: 80px 0;
-		border-bottom: 1px solid #e5e7eb;
-	}
-
-	.eyebrow {
-		margin: 0 0 18px;
-		font-size: 0.72rem;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		color: #2563EB;
+		padding: 64px 0;
+		border-bottom: 1px solid var(--color-borde);
 	}
 
 	h2 {
-		margin: 0 0 35px;
-		font-size: clamp(2rem, 4vw, 3rem);
+		margin: 0 0 32px;
+		font-size: clamp(1.9rem, 4vw, 2.7rem);
 		line-height: 1.1;
-		letter-spacing: -0.03em;
 	}
 
-	.search-box {
-		display: flex;
-		max-width: 800px;
-	}
-
-	.search-box input {
-		flex: 1;
-		min-width: 0;
-		padding: 16px 18px;
-		border: 1px solid #d1d5db;
-		border-right: none;
-		font: inherit;
-		font-size: 0.95rem;
-		outline: none;
-	}
-
-	.search-box input:focus {
-		border-color: #2563EB;
-	}
-
-	.search-box button {
-		padding: 0 24px;
-		border: none;
-		background: #2563EB;
-		color: #ffffff;
-		font: inherit;
-		font-size: 0.9rem;
-		font-weight: 600;
-		cursor: pointer;
-	}
+	/* ── Cifras ── */
 
 	.indicator-grid {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
-		border-top: 1px solid #d1d5db;
-		border-bottom: 1px solid #d1d5db;
+		border-top: 1px solid var(--color-borde-fuerte);
+		border-bottom: 1px solid var(--color-borde-fuerte);
 	}
 
 	.indicator {
-		padding: 28px 20px;
-		border-right: 1px solid #e5e7eb;
+		padding: 28px 24px;
+		border-right: 1px solid var(--color-borde);
+	}
+
+	.indicator:first-child {
+		padding-left: 0;
 	}
 
 	.indicator:last-child {
@@ -265,74 +209,88 @@ const novedades = [
 
 	.indicator strong {
 		display: block;
+		color: var(--color-titulo);
 		font-size: 2.8rem;
 		line-height: 1;
 		letter-spacing: -0.04em;
+		font-variant-numeric: tabular-nums;
 	}
 
 	.indicator span {
 		display: block;
 		margin-top: 10px;
-		color: #666666;
+		color: var(--color-tenue);
 		font-size: 0.9rem;
 	}
+
+	/* ── Explorar ── */
 
 	.explore-grid {
 		display: grid;
 		grid-template-columns: repeat(2, 1fr);
-		gap: 0 40px;
+		gap: 0 48px;
 	}
 
 	.explore-item {
 		display: block;
-		padding: 30px 0;
-		border-top: 1px solid #d1d5db;
+		padding: 28px 0;
+		border-top: 1px solid var(--color-borde-fuerte);
 		text-decoration: none;
-		color: #202020;
-	}
-
-	.explore-item span {
-		font-size: 0.72rem;
-		font-weight: 700;
-		color: #2563EB;
+		color: var(--color-texto);
 	}
 
 	.explore-item h3 {
-		margin: 8px 0 10px;
+		margin: 0 0 10px;
 		font-size: 1.35rem;
+	}
+
+	/* Flecha que indica que la tarjeta lleva a otra página */
+	.explore-item h3::after {
+		content: "→";
+		display: inline-block;
+		margin-left: 10px;
+		color: var(--color-borde-fuerte);
+		transition: transform 0.2s ease, color 0.2s ease;
 	}
 
 	.explore-item p {
 		max-width: 500px;
 		margin: 0;
-		color: #666666;
+		color: var(--color-tenue);
 		font-size: 0.95rem;
 	}
 
-	.explore-item:hover h3 {
-		color: #2563EB;
+	.explore-item:hover h3,
+	.explore-item:hover h3::after {
+		color: var(--color-acento);
 	}
+
+	.explore-item:hover h3::after {
+		transform: translateX(4px);
+	}
+
+	/* ── Novedades ── */
 
 	.latest {
 		border-bottom: none;
 	}
 
-		.news-list {
+	.news-list {
 		max-width: 800px;
 	}
 
 	.news-item {
 		display: block;
 		padding: 20px 0;
-		border-top: 1px solid #d1d5db;
+		border-top: 1px solid var(--color-borde-fuerte);
 		text-decoration: none;
-		color: #202020;
+		color: var(--color-texto);
 	}
 
 	.news-meta {
 		display: block;
 		margin-bottom: 6px;
-		color: #666666;
+		color: var(--color-tenue);
 		font-size: 0.78rem;
 		font-weight: 700;
 		text-transform: uppercase;
@@ -346,42 +304,22 @@ const novedades = [
 	}
 
 	.news-item:hover .news-title {
-		color: #2563EB;
+		color: var(--color-acento);
 	}
 
 	.placeholder {
 		max-width: 650px;
 		margin: 0;
-		color: #666666;
-	}
-	.search-section,
-	.indicators {
-		text-align: center;
-	}
-
-	.search-section .search-box {
-		margin: 0 auto;
-		text-align: left;
-	}
-
-	.indicator {
-		text-align: center;
-	}
-		.explore {
-		text-align: center;
-	}
-
-	.explore .explore-item {
-		text-align: center;
-	}
-
-	.explore .explore-item p {
-		margin: 0 auto;
+		color: var(--color-tenue);
 	}
 
 	@media (max-width: 800px) {
 		main {
-			padding: 0 20px 80px;
+			padding-bottom: 70px;
+		}
+
+		section {
+			padding: 48px 0;
 		}
 
 		.indicator-grid {
@@ -392,8 +330,12 @@ const novedades = [
 			border-right: none;
 		}
 
+		.indicator:nth-child(odd) {
+			padding-left: 0;
+		}
+
 		.indicator:nth-child(-n + 2) {
-			border-bottom: 1px solid #e5e7eb;
+			border-bottom: 1px solid var(--color-borde);
 		}
 
 		.explore-grid {
@@ -401,24 +343,9 @@ const novedades = [
 		}
 	}
 
-	@media (max-width: 500px) {
-		.search-box {
-			display: block;
-		}
-
-		.search-box input {
-			width: 100%;
-			border-right: 1px solid #d1d5db;
-		}
-
-		.search-box button {
-			width: 100%;
-			padding: 14px;
-			margin-top: 8px;
-		}
-
-		.indicator-grid {
-			grid-template-columns: 1fr 1fr;
+	@media (prefers-reduced-motion: reduce) {
+		.explore-item h3::after {
+			transition: none;
 		}
 	}
 </style>

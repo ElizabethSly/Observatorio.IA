@@ -1,4 +1,5 @@
 ---
+import Buscador from "./Buscador.astro";
 ---
 
 <section class="hero">
@@ -15,6 +16,10 @@
             del sector nuclear, con orientación investigativa.
 		</p>
 
+		<div class="hero-search">
+			<Buscador id="q-inicio" />
+		</div>
+
 		<a href="#explorar" class="hero-link">
 			Explorar el observatorio →
 		</a>
@@ -23,68 +28,67 @@
 
 <style>
 	.hero {
-		border-bottom: 1px solid #e5e7eb;
+		border-bottom: 1px solid var(--color-borde);
 	}
 
 	.hero-content {
-		max-width: 1100px;
+		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 100px 32px 110px;
+		padding: 84px var(--margen-x) 76px;
 	}
 
 	.eyebrow {
-		margin: 0 0 25px;
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.2em;
-		color: #2563EB;
+		margin-bottom: 22px;
 	}
 
 	h1 {
 		max-width: 900px;
 		margin: 0;
-		font-size: clamp(3rem, 7vw, 6rem);
-		line-height: 0.98;
-		letter-spacing: -0.04em;
-		font-weight: 700;
+		font-size: clamp(2.8rem, 6.6vw, 5.4rem);
+		line-height: 1;
+		letter-spacing: -0.025em;
 	}
 
 	h1 span {
 		display: block;
-		color: #2563EB;
+		color: var(--color-acento);
 	}
 
 	.intro {
 		max-width: 650px;
-		margin: 35px 0 0;
+		margin: 32px 0 0;
 		font-size: 1.15rem;
 		line-height: 1.7;
-		color: #555555;
+		color: var(--color-secundario);
+	}
+
+	.hero-search {
+		margin-top: 34px;
 	}
 
 	.hero-link {
 		display: inline-block;
-		margin-top: 30px;
-		padding: 13px 20px;
-		background: #2563EB;
-		color: #ffffff;
-		text-decoration: none;
-		border-radius: 4px;
-		font-size: 0.9rem;
+		margin-top: 22px;
+		font-size: 0.95rem;
 		font-weight: 600;
+		text-decoration: none;
 	}
 
 	.hero-link:hover {
-		background: #1d4ed8;
+		text-decoration: underline;
 	}
 
 	@media (max-width: 650px) {
 		.hero-content {
-			padding: 70px 20px 80px;
+			padding: 56px var(--margen-x) 56px;
 		}
 
 		h1 {
-			font-size: clamp(2.7rem, 13vw, 4rem);
+			font-size: clamp(2.5rem, 12vw, 3.6rem);
+		}
+
+		.intro {
+			font-size: 1.05rem;
 		}
 	}
 </style>

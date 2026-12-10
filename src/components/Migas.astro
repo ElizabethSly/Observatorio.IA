@@ -1,0 +1,60 @@
+---
+// Migas de pan: "Inicio / Reguladores / NRC".
+// "Inicio" se agrega solo; el último ítem es la página actual y va sin href.
+interface Props {
+	items: { label: string; href?: string }[];
+}
+
+const items = [{ label: "Inicio", href: "/" }, ...Astro.props.items];
+---
+
+<nav class="migas" aria-label="Migas de pan">
+	<ol>
+		{items.map((item) => (
+			<li>
+				{item.href ? (
+					<a href={item.href}>{item.label}</a>
+				) : (
+					<span aria-current="page">{item.label}</span>
+				)}
+			</li>
+		))}
+	</ol>
+</nav>
+
+<style>
+	.migas {
+		margin-bottom: 36px;
+		font-size: 0.85rem;
+	}
+
+	ol {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li + li::before {
+		content: "/";
+		margin: 0 10px;
+		color: var(--color-borde-fuerte);
+	}
+
+	a {
+		color: var(--color-tenue);
+		text-decoration: none;
+	}
+
+	a:hover {
+		color: var(--color-acento);
+		text-decoration: underline;
+	}
+
+	span {
+		color: var(--color-titulo);
+		font-weight: 600;
+	}
+</style>

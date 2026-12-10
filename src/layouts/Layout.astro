@@ -1,57 +1,56 @@
-
 ---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/source-serif-4";
+import "../styles/global.css";
+
 import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
 import SubirArriba from "../components/SubirArriba.astro";
+import { NOMBRE_SITIO } from "../lib/navegacion";
 
 interface Props {
+	/** Título de la página. Se le agrega el nombre del sitio automáticamente. */
 	title?: string;
 	description?: string;
 }
 
 const {
-	title = "Observatorio de Inteligencia Artificial y Regulación Nuclear",
+	title,
 	description = "Espacio de exploración de avances, aplicaciones y experiencias relacionadas con la inteligencia artificial en el ámbito de la regulación nuclear.",
 } = Astro.props;
+
+const tituloCompleto = title
+	? `${title} | ${NOMBRE_SITIO}`
+	: "Observatorio de Inteligencia Artificial y Regulación Nuclear";
 ---
 
 <!doctype html>
 <html lang="es">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content={description} />
-		<title>{title}</title>
+		<meta name="theme-color" content="#2563eb" />
+		<link rel="icon" href="/favicon.ico" sizes="32x32" />
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<title>{tituloCompleto}</title>
+		<!-- Marca que hay JavaScript: el menú mobile solo se pliega si puede abrirse -->
+		<script is:inline>
+			document.documentElement.classList.add("js");
+		</script>
 	</head>
 
 	<body>
+		<a class="skip-link" href="#contenido">Saltar al contenido</a>
+
 		<Header />
 
-		<slot />
-		
+		<div class="contenido" id="contenido" tabindex="-1">
+			<slot />
+		</div>
+
+		<Footer />
 
 		<SubirArriba />
 	</body>
 </html>
-
-<style is:global>
-	* {
-		box-sizing: border-box;
-	}
-
-	body {
-		margin: 0;
-		font-family: Arial, Helvetica, sans-serif;
-		background: #ffffff;
-		color: #202020;
-		line-height: 1.6;
-	}
-	
-	.regulator-type span,
-	.case-tags span,
-	.doc-tags span,
-	.status,
-	.tag,
-	.meta {
-		text-transform: capitalize !important;
-	}
-</style>

@@ -1,0 +1,127 @@
+---
+import { secciones, acercaDe } from "../lib/navegacion";
+---
+
+<footer class="site-footer">
+	<div class="footer-inner">
+		<div class="footer-about">
+			<p class="footer-brand">OBSERVATORIO IA + Nuclear</p>
+			<p class="footer-text">
+				Espacio de exploración de avances, aplicaciones y experiencias
+				relacionadas con la inteligencia artificial en el ámbito de la
+				regulación nuclear.
+			</p>
+		</div>
+
+		<nav aria-label="Secciones del observatorio">
+			<p class="footer-heading">Explorar</p>
+			<ul>
+				{secciones.map((s) => (
+					<li><a href={s.href}>{s.label}</a></li>
+				))}
+			</ul>
+		</nav>
+
+		<nav aria-label="Sobre el sitio">
+			<p class="footer-heading">El observatorio</p>
+			<ul>
+				<li><a href="/">Inicio</a></li>
+				<li><a href={acercaDe.href}>{acercaDe.label}</a></li>
+				<li><a href="/buscar">Buscar</a></li>
+			</ul>
+		</nav>
+	</div>
+
+	<div class="footer-bottom">
+		<p>
+			Sitio en desarrollo: el contenido se encuentra sujeto a revisión y
+			actualización.
+		</p>
+	</div>
+</footer>
+
+<style>
+	.site-footer {
+		border-top: 1px solid var(--color-borde);
+		background: var(--color-fondo-suave);
+		font-size: 0.9rem;
+	}
+
+	.footer-inner {
+		max-width: var(--ancho-pagina);
+		margin: 0 auto;
+		padding: 48px var(--margen-x) 36px;
+		display: grid;
+		grid-template-columns: 1.6fr 1fr 1fr;
+		gap: 40px;
+	}
+
+	.footer-brand {
+		margin: 0 0 12px;
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		color: var(--color-acento);
+	}
+
+	.footer-text {
+		max-width: 380px;
+		margin: 0;
+		color: var(--color-secundario);
+		line-height: 1.7;
+	}
+
+	.footer-heading {
+		margin: 0 0 12px;
+		font-size: 0.75rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-titulo);
+	}
+
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li + li {
+		margin-top: 8px;
+	}
+
+	li a {
+		color: #333333;
+		text-decoration: none;
+	}
+
+	li a:hover {
+		color: var(--color-acento);
+		text-decoration: underline;
+	}
+
+	.footer-bottom {
+		max-width: var(--ancho-pagina);
+		margin: 0 auto;
+		padding: 0 var(--margen-x) 32px;
+	}
+
+	.footer-bottom p {
+		margin: 0;
+		padding-top: 20px;
+		border-top: 1px solid var(--color-borde);
+		color: var(--color-tenue);
+		font-size: 0.82rem;
+	}
+
+	@media (max-width: 800px) {
+		.footer-inner {
+			grid-template-columns: 1fr 1fr;
+			gap: 32px;
+		}
+
+		.footer-about {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

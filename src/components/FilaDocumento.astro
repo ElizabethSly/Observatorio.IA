@@ -1,0 +1,85 @@
+---
+// Un documento dentro de un listado. El título abre el documento.
+import { iniciativasQueCitan, type Documento } from "../lib/datos";
+import { TIPOS_DOCUMENTO, etiqueta } from "../lib/taxonomia";
+import { normalizar } from "../lib/texto";
+
+interface Props {
+	documento: Documento;
+	ocultarOrganismo?: string;
+	/** Muestra las iniciativas que lo citan (en la biblioteca general). */
+	conIniciativas?: boolean;
+}
+
+const { documento: d, ocultarOrganismo, conIniciativas = false } = Astro.props;
+const organismos = d.organismos.filter((o) => o.id !== ocultarOrganismo);
+const destino = d.url ?? d.archivo;
+const citadoEn = conIniciativas ? iniciativasQueCitan(d) : [];
+---
+
+<li
+	class="fila"
+	id={conIniciativas ? d.id : undefined}
+	data-item
+	data-tipo={d.tipo}
+	data-organismo={d.organismos.map((o) => o.id).join(" ")}
+	data-texto={normalizar(
+		[d.titulo, d.resumen, ...d.organismos.flatMap((o) => [o.sigla, o.nombre])].join(" ")
+	)}
+>
+	<div class="fila-cuerpo">
+		<p class="fila-meta">
+			{organismos.length > 0 && (
+				<strong>
+					{ocultarOrganismo && "Con "}
+					{organismos.map((o) => o.corto).join(", ")}
+				</strong>
+			)}
+			{d.anio && <span>{d.anio}</span>}
+			{d.idioma && <span>{d.idioma}</span>}
+		</p>
+
+		<h3>
+			{destino ? (
+				<a
+					class={d.url ? "externo" : undefined}
+					href={destino}
+					target={d.url ? "_blank" : undefined}
+					rel={d.url ? "noopener noreferrer" : undefined}
+					download={d.url ? undefined : true}
+				>
+					{d.titulo}
+				</a>
+			) : (
+				d.titulo
+			)}
+		</h3>
+
+		{d.resumen && <p class="fila-resumen">{d.resumen}</p>}
+
+		{citadoEn.length > 0 && (
+			<p class="citado">
+				Citado en:{" "}
+				{citadoEn.map((i, n) => (
+					<>
+						{n > 0 && ", "}
+						<a href={i.ruta}>{i.titulo}</a>
+					</>
+				))}
+			</p>
+		)}
+	</div>
+
+	<div class="fila-lado">
+		<span class="chip">{etiqueta(TIPOS_DOCUMENTO, d.tipo)}</span>
+		{d.borrador && <span class="chip chip--borrador">Borrador</span>}
+	</div>
+</li>
+
+<style>
+	.citado {
+		margin-top: 8px;
+		color: var(--color-tenue);
+		font-size: 0.85rem;
+	}
+</style>

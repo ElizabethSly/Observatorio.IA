@@ -1,0 +1,15 @@
+titulo: "Simposio Internacional sobre Inteligencia Artificial y Energía Nuclear"
+organismos:
+  - oiea
+categoria: cooperacion
+estado: finalizada
+fecha: "2025-12-03"
+anio: 2025
+resumen: "Primer simposio del OIEA dedicado a la IA y la energía nuclear, realizado en Viena el 3 y 4 de diciembre de 2025."
+detalle: |
+  Tuvo dos ejes: el abastecimiento de centros de datos con energía nuclear y las oportunidades y desafíos de la IA dentro del sector nuclear.
+fuentes:
+  - titulo: "Página del simposio (OIEA)"
+    url: "https://www.iaea.org/events/ai-symposium-2025"
+verificado: "2026-12-10"
+borrador: false

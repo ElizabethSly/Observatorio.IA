@@ -16,7 +16,7 @@ const { id = "q", autofocus = false } = Astro.props;
 		id={id}
 		name="q"
 		type="search"
-		placeholder="Organismos, iniciativas, documentos..."
+		placeholder="Un organismo, un país, un tema…"
 		autocomplete="off"
 		autofocus={autofocus}
 	/>
@@ -27,42 +27,42 @@ const { id = "q", autofocus = false } = Astro.props;
 <style>
 	.search-box {
 		display: flex;
-		max-width: 720px;
+		max-width: 640px;
 	}
 
 	input {
 		flex: 1;
 		min-width: 0;
-		padding: 15px 18px;
+		padding: 13px 16px;
 		border: 1px solid var(--color-borde-fuerte);
 		border-right: none;
-		border-radius: 4px 0 0 4px;
-		background: var(--color-fondo);
+		border-radius: 6px 0 0 6px;
+		background: #ffffff;
 		color: var(--color-texto);
 		font: inherit;
 		font-size: 1rem;
 	}
 
 	input::placeholder {
-		color: #767676;
+		color: var(--color-tenue);
 	}
 
 	/* El campo marca el foco con borde + halo en vez del contorno por defecto */
 	input:focus-visible {
 		outline: none;
 		border-color: var(--color-acento);
-		box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+		box-shadow: 0 0 0 3px rgba(108, 203, 255, 0.45);
 		position: relative;
 	}
 
 	button {
-		padding: 0 26px;
+		padding: 0 24px;
 		border: none;
-		border-radius: 0 4px 4px 0;
+		border-radius: 0 6px 6px 0;
 		background: var(--color-acento);
 		color: #ffffff;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 0.92rem;
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -79,14 +79,14 @@ const { id = "q", autofocus = false } = Astro.props;
 		input {
 			width: 100%;
 			border-right: 1px solid var(--color-borde-fuerte);
-			border-radius: 4px;
+			border-radius: 6px;
 		}
 
 		button {
 			width: 100%;
 			margin-top: 8px;
-			padding: 14px;
-			border-radius: 4px;
+			padding: 13px;
+			border-radius: 6px;
 		}
 	}
 </style>

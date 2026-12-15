@@ -1,0 +1,11 @@
+titulo: "Prueba de modelos de lenguaje comerciales"
+organismos:
+  - nrc
+categoria: aplicacion
+estado: piloto
+resumen: "Prueba de ChatGPT Enterprise y Gemini for Government con información no sensible, en etapa previa al despliegue: busca conocer sus límites y agilizar la redacción y el resumen de textos."
+fuentes:
+  - titulo: "Cómo usa la IA la NRC"
+    url: "https://www.nrc.gov/ai/internally-focused"
+verificado: "2026-12-10"
+borrador: false

@@ -1,43 +1,96 @@
-# Astro Starter Kit: Minimal
+# Observatorio de IA y Regulación Nuclear
+
+Sitio de consulta sobre lo que hacen los organismos reguladores nucleares con la
+inteligencia artificial: cómo se organizan, para qué la usan, qué criterios
+regulatorios fijan y qué documentos publican. Cada registro lleva sus fuentes.
+
+Publicado en https://observatorio-ia-nuclear.netlify.app (se actualiza solo con
+cada cambio en la rama `main`).
+
+## Cómo correrlo
+
+Hace falta Node 22.12 o superior.
 
 ```sh
-npm create astro@latest -- --template minimal
+npm install
+npm run dev       # http://localhost:4321
+npm run build     # arma el sitio en dist/ y valida todo el contenido
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Cómo está organizado
 
-## 🚀 Project Structure
+El sitio responde una pregunta, **¿qué hace cada organismo con la IA?**, y la
+ordena en cuatro categorías:
 
-Inside of your Astro project, you'll see the following folders and files:
+| Categoría | Qué registra |
+| :-- | :-- |
+| Estrategia y gobernanza | Planes, políticas, hojas de ruta, equipos |
+| Uso de IA en el organismo | Herramientas que el propio organismo prueba o usa |
+| Regulación de la IA | Criterios y guías sobre IA en actividades reguladas |
+| Investigación y cooperación | Proyectos de I+D, grupos internacionales, eventos |
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+Secciones: **Inicio** (las cuatro categorías y la tabla comparativa por organismo),
+**Organismos** (una ficha por cada uno), **Iniciativas** (el listado con
+filtros), **Documentos** (la biblioteca) y **Cronología** (iniciativas y hechos
+de contexto en una sola línea de tiempo).
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+## Dónde está el contenido
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+Cada registro es un archivo `.yaml` en `src/content/`. El nombre del archivo es
+su identificador y aparece en la dirección de la página.
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Carpeta | Qué es | Ejemplo |
+| :-- | :-- | :-- |
+| `organismos/` | Reguladores y otros organismos (todo lo que no es regulador) | `nrc.yaml` → `/organismos/nrc` |
+| `iniciativas/` | Lo que hace cada organismo. Es el corazón del relevamiento | `/iniciativas/<archivo>` |
+| `documentos/` | Planes, guías e informes, con enlace al original | se listan en `/documentos` |
+| `contexto/` | Hechos internacionales que dan marco (normas, eventos) | aparecen en `/cronologia` |
 
-## 🧞 Commands
+Las iniciativas y los documentos nombran a sus organismos por identificador
+(`organismos: [nrc, onr]`); una iniciativa puede ser de varios a la vez.
 
-All commands are run from the root of the project, from a terminal:
+Una iniciativa tiene dos formas de respaldarse, y conviene no confundirlas:
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
+- **Fuentes** (`fuentes`): de dónde salió el dato. Una noticia, una página del
+  organismo, un comunicado. Van dentro de la iniciativa, como título y enlace.
+- **Documentos** (`documentos`): material que vale la pena leer por sí mismo (un
+  plan, una guía, un informe). Se cargan aparte, en `documentos/`, y la iniciativa
+  los vincula por identificador. Así un documento puede estar en la biblioteca
+  sin iniciativa, o respaldar a varias; en la biblioteca cada uno muestra qué
+  iniciativas lo citan.
 
-## 👀 Want to learn more?
+### Cargar o editar
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Hay dos formas, y escriben los mismos archivos:
+
+- **Panel de carga**: con `npm run dev` abierto, entrar a
+  http://localhost:4321/keystatic. Tiene formularios con desplegables para cada
+  colección.
+- **A mano**: copiar un `.yaml` existente de la misma carpeta y editarlo.
+
+Al guardar, el contenido se valida. Si falta un dato obligatorio, una categoría
+no existe o se nombra un organismo que no está cargado, `npm run build` falla e
+indica el archivo y el campo.
+
+### Borradores
+
+Un registro con `borrador: true` se ve trabajando en local (con una etiqueta
+"Borrador") y **no se publica** en el sitio. Sirve para cargar y revisar antes de
+mostrar. Para publicarlo: verificar las fuentes, completar `verificado` con la
+fecha y pasar `borrador` a `false`.
+
+## Dónde está cada cosa en el código
+
+| Archivo | Para qué |
+| :-- | :-- |
+| `src/lib/taxonomia.ts` | Las listas de opciones (categorías, estados, tipos). Única fuente: de acá las toman la validación, el panel y las etiquetas del sitio |
+| `src/content.config.ts` | Qué campos tiene cada colección y cómo se validan |
+| `keystatic.config.ts` | Los formularios del panel de carga |
+| `src/lib/datos.ts` | Acceso a los datos para las páginas: resuelve relaciones, oculta borradores, ordena |
+| `src/lib/navegacion.ts` | Las secciones del menú y del pie |
+| `src/styles/global.css` | Variables de diseño (colores, tipografías) y piezas compartidas |
+| `src/components/Filtros.astro` | Los filtros de los listados; quedan en la URL para poder compartir una vista |
+| `astro.config.mjs` | Redirecciones de las direcciones viejas |
+
+Para agregar un campo nuevo a una colección hay que tocarlo en
+`content.config.ts` (validación) y en `keystatic.config.ts` (formulario).

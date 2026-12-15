@@ -5,11 +5,11 @@ import { secciones, acercaDe } from "../lib/navegacion";
 <footer class="site-footer">
 	<div class="footer-inner">
 		<div class="footer-about">
-			<p class="footer-brand">OBSERVATORIO IA + Nuclear</p>
+			<p class="footer-brand">Observatorio de IA y Regulación Nuclear</p>
 			<p class="footer-text">
-				Espacio de exploración de avances, aplicaciones y experiencias
-				relacionadas con la inteligencia artificial en el ámbito de la
-				regulación nuclear.
+				Relevamiento de lo que hacen los organismos reguladores nucleares
+				con la inteligencia artificial: estrategias, usos, criterios
+				regulatorios y documentos, con sus fuentes.
 			</p>
 		</div>
 
@@ -25,9 +25,9 @@ import { secciones, acercaDe } from "../lib/navegacion";
 		<nav aria-label="Sobre el sitio">
 			<p class="footer-heading">El observatorio</p>
 			<ul>
-				<li><a href="/">Inicio</a></li>
-				<li><a href={acercaDe.href}>{acercaDe.label}</a></li>
+				<li><a href={acercaDe.href}>Acerca del Observatorio</a></li>
 				<li><a href="/buscar">Buscar</a></li>
+				<li><a href="/iniciativas.csv">Descargar los datos (CSV)</a></li>
 			</ul>
 		</nav>
 	</div>
@@ -35,7 +35,7 @@ import { secciones, acercaDe } from "../lib/navegacion";
 	<div class="footer-bottom">
 		<p>
 			Sitio en desarrollo: el contenido se encuentra sujeto a revisión y
-			actualización.
+			actualización. Cada registro indica sus fuentes.
 		</p>
 	</div>
 </footer>
@@ -50,34 +50,33 @@ import { secciones, acercaDe } from "../lib/navegacion";
 	.footer-inner {
 		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 48px var(--margen-x) 36px;
+		padding: 44px var(--margen-x) 32px;
 		display: grid;
 		grid-template-columns: 1.6fr 1fr 1fr;
 		gap: 40px;
 	}
 
 	.footer-brand {
-		margin: 0 0 12px;
-		font-size: 0.68rem;
-		font-weight: 700;
-		letter-spacing: 0.18em;
-		color: var(--color-acento);
+		margin-bottom: 10px;
+		font-family: var(--fuente-titulos);
+		font-size: 1.05rem;
+		font-weight: 600;
+		color: var(--color-titulo);
 	}
 
 	.footer-text {
-		max-width: 380px;
-		margin: 0;
+		max-width: 400px;
 		color: var(--color-secundario);
 		line-height: 1.7;
 	}
 
 	.footer-heading {
-		margin: 0 0 12px;
-		font-size: 0.75rem;
+		margin-bottom: 12px;
+		font-size: 0.72rem;
 		font-weight: 700;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		color: var(--color-titulo);
+		color: var(--color-tenue);
 	}
 
 	ul {
@@ -91,7 +90,7 @@ import { secciones, acercaDe } from "../lib/navegacion";
 	}
 
 	li a {
-		color: #333333;
+		color: var(--color-texto);
 		text-decoration: none;
 	}
 
@@ -103,13 +102,12 @@ import { secciones, acercaDe } from "../lib/navegacion";
 	.footer-bottom {
 		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 0 var(--margen-x) 32px;
+		padding: 0 var(--margen-x) 28px;
 	}
 
 	.footer-bottom p {
-		margin: 0;
-		padding-top: 20px;
-		border-top: 1px solid var(--color-borde);
+		padding-top: 18px;
+		border-top: 1px solid var(--color-borde-fuerte);
 		color: var(--color-tenue);
 		font-size: 0.82rem;
 	}

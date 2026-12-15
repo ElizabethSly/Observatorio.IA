@@ -1,0 +1,18 @@
+titulo: "Evaluación de brechas del marco regulatorio frente a la IA"
+organismos:
+  - nrc
+categoria: regulacion
+estado: finalizada
+anio: 2024
+resumen: "Revisión de las regulaciones y guías de la NRC para determinar si admiten el uso de IA en aplicaciones nucleares o si necesitan cambios."
+detalle: |
+  La revisión comenzó en junio de 2023 y el informe se publicó en octubre de 2024.
+
+  La NRC señala que no regula la IA como una tecnología en sí misma, sino su uso dentro de las actividades que ya regula.
+fuentes:
+  - titulo: "Actividades externas de IA (NRC)"
+    url: "https://www.nrc.gov/ai/externally-focused"
+  - titulo: "Preguntas frecuentes sobre IA (NRC)"
+    url: "https://www.nrc.gov/ai/faq"
+verificado: "2026-12-10"
+borrador: false

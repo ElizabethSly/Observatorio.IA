@@ -1,0 +1,25 @@
+titulo: "Principios trilaterales para sistemas de IA en aplicaciones nucleares"
+organismos:
+  - cnsc
+  - onr
+  - nrc
+categoria: regulacion
+estado: finalizada
+fecha: "2024-09-05"
+anio: 2024
+resumen: "Documento conjunto de los reguladores de Canadá, Reino Unido y Estados Unidos con los principios a considerar en todo el ciclo de vida de un sistema de IA usado en el ámbito nuclear."
+detalle: |
+  Publicado el 5 de septiembre de 2024, es la primera vez que reguladores de distintos países elaboran en conjunto principios sobre IA para el sector nuclear. El documento se titula "Considerations for Developing Artificial Intelligence Systems in Nuclear Applications".
+
+  Aborda áreas de interés regulatorio comunes, la gestión de los sistemas según las consecuencias de una falla de la IA y su nivel de autonomía, y los casos de seguridad para IA.
+
+  Aclara expresamente que no constituye requisitos ni guías regulatorias de ninguno de los tres organismos. Anticipa que no habrá normas de consenso específicas de IA para uso nuclear en el corto plazo, por lo que las normas nucleares existentes siguen siendo el punto de partida.
+fuentes:
+  - titulo: "Anuncio de ONR (septiembre de 2024)"
+    url: "https://www.onr.org.uk/news/all-news/2024/09/new-paper-shares-international-principles-for-regulating-ai-in-the-nuclear-sector"
+  - titulo: "Página del documento en CNSC"
+    url: "https://cnsc-ccsn.gc.ca/eng/resources/research/technical-papers-and-articles/2024/canukus-ai-principles-paper"
+documentos:
+  - consideraciones-ia-aplicaciones-nucleares
+verificado: "2026-12-10"
+borrador: false

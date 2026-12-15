@@ -1,0 +1,135 @@
+---
+// Tarjeta de un organismo para la grilla de /organismos.
+// Toda la tarjeta es clickeable: el enlace del título se "estira" sobre ella.
+import { conteoPorCategoria, documentosDe, plural, type Organismo } from "../lib/datos";
+
+interface Props {
+	organismo: Organismo;
+}
+
+const { organismo: o } = Astro.props;
+const conteo = conteoPorCategoria(o).filter((c) => c.cantidad > 0);
+const iniciativas = conteo.reduce((n, c) => n + c.cantidad, 0);
+const documentos = documentosDe(o).length;
+---
+
+<li class="tarjeta">
+	<p class="pais">{o.pais}</p>
+
+	<h3>
+		<a href={o.ruta}>{o.corto}</a>
+	</h3>
+
+	{o.sigla && <p class="nombre">{o.nombre}</p>}
+
+	<p class="pie">
+		{iniciativas === 0 && documentos === 0 ? (
+			<span class="sin">Sin registros todavía</span>
+		) : (
+			<>
+				{conteo.map(({ categoria, cantidad }) => (
+					<span
+						class="punto"
+						style={`--c: var(--cat-${categoria.value})`}
+						title={`${categoria.label}: ${cantidad}`}
+					/>
+				))}
+				<span>
+					{[
+						iniciativas > 0 && plural(iniciativas, "iniciativa", "iniciativas"),
+						documentos > 0 && plural(documentos, "documento", "documentos"),
+					]
+						.filter(Boolean)
+						.join(" · ")}
+				</span>
+			</>
+		)}
+	</p>
+</li>
+
+<style>
+	.tarjeta {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		padding: 18px 20px 16px;
+		background: var(--color-superficie);
+		border: 1px solid var(--color-borde);
+		border-radius: var(--radio);
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	.tarjeta:hover {
+		border-color: var(--color-acento);
+		box-shadow: 0 2px 10px rgba(15, 28, 43, 0.07);
+	}
+
+	.pais {
+		color: var(--color-tenue);
+		font-size: 0.72rem;
+		font-weight: 600;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+	}
+
+	h3 {
+		margin-top: 4px;
+		font-family: var(--fuente-titulos);
+		font-size: 1.45rem;
+		font-weight: 600;
+		line-height: 1.2;
+	}
+
+	h3 a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	/* Extiende el área clickeable del enlace a toda la tarjeta */
+	h3 a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: var(--radio);
+	}
+
+	h3 a:focus-visible {
+		outline: none;
+	}
+
+	h3 a:focus-visible::after {
+		outline: 2px solid var(--color-acento);
+		outline-offset: 2px;
+	}
+
+	.nombre {
+		margin-top: 4px;
+		color: var(--color-secundario);
+		font-size: 0.88rem;
+		line-height: 1.45;
+	}
+
+	.pie {
+		display: flex;
+		align-items: center;
+		gap: 5px;
+		margin-top: auto;
+		padding-top: 14px;
+		color: var(--color-secundario);
+		font-size: 0.8rem;
+	}
+
+	.pie .punto + span {
+		margin-left: 4px;
+	}
+
+	.sin {
+		color: var(--color-tenue);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tarjeta {
+			transition: none;
+		}
+	}
+</style>

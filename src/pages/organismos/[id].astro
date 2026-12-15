@@ -1,0 +1,185 @@
+---
+// Ficha de un organismo: quién es y todo lo que el observatorio registró
+// sobre él. Se genera una página por cada archivo de src/content/organismos.
+import Layout from "../../layouts/Layout.astro";
+import Migas from "../../components/Migas.astro";
+import FilaIniciativa from "../../components/FilaIniciativa.astro";
+import FilaDocumento from "../../components/FilaDocumento.astro";
+import {
+	documentosDe,
+	formatearFecha,
+	iniciativasDe,
+	organismos,
+	parrafos,
+	plural,
+	type Organismo,
+} from "../../lib/datos";
+import { CATEGORIAS, tipoOrganismo } from "../../lib/taxonomia";
+
+export function getStaticPaths() {
+	return organismos.map((organismo) => ({
+		params: { id: organismo.id },
+		props: { organismo },
+	}));
+}
+
+interface Props {
+	organismo: Organismo;
+}
+
+const { organismo: o } = Astro.props;
+const iniciativas = iniciativasDe(o);
+const documentos = documentosDe(o);
+const tipo = tipoOrganismo(o.tipo);
+
+// Las iniciativas se muestran agrupadas por categoría, en el orden habitual
+const grupos = CATEGORIAS.map((categoria) => ({
+	categoria,
+	iniciativas: iniciativas.filter((i) => i.categoria === categoria.value),
+})).filter((g) => g.iniciativas.length > 0);
+---
+
+<Layout title={o.sigla ? `${o.sigla} · ${o.nombre}` : o.nombre} description={o.descripcion}>
+	<main class="page">
+		<header>
+			<Migas items={[{ label: "Organismos", href: "/organismos" }, { label: o.corto }]} />
+
+			<p class="eyebrow">{o.pais} · {tipo.label}</p>
+
+			<h1>{o.nombre}</h1>
+
+			{o.descripcion && <p class="lead">{o.descripcion}</p>}
+		</header>
+
+		<div class="ficha">
+			<div>
+				{o.sintesis && (
+					<section class="sintesis">
+						<h2>Dónde está parado</h2>
+						<div class="prosa">
+							{parrafos(o.sintesis).map((p) => (
+								<p>{p}</p>
+							))}
+						</div>
+					</section>
+				)}
+
+				<section class:list={[{ seccion: o.sintesis }]}>
+					<div class="seccion-titulo">
+						<h2>Iniciativas</h2>
+						<span>{plural(iniciativas.length, "registro", "registros")}</span>
+					</div>
+
+					{grupos.length === 0 ? (
+						<p class="vacio">
+							Todavía no hay iniciativas registradas para este organismo. Eso no
+							implica que no existan: puede que aún no se hayan relevado.
+						</p>
+					) : (
+						grupos.map(({ categoria, iniciativas }) => (
+							<div class="grupo">
+								<h3 class="cat" style={`--c: var(--cat-${categoria.value})`}>
+									{categoria.label}
+								</h3>
+
+								<ul class="panel">
+									{iniciativas.map((i) => (
+										<FilaIniciativa iniciativa={i} ocultarOrganismo={o.id} ocultarCategoria />
+									))}
+								</ul>
+							</div>
+						))
+					)}
+				</section>
+
+				{documentos.length > 0 && (
+					<section class="seccion">
+						<div class="seccion-titulo">
+							<h2>Documentos</h2>
+							<span>{plural(documentos.length, "registro", "registros")}</span>
+						</div>
+
+						<ul class="panel">
+							{documentos.map((d) => (
+								<FilaDocumento documento={d} ocultarOrganismo={o.id} />
+							))}
+						</ul>
+					</section>
+				)}
+			</div>
+
+			<aside aria-label="Datos del organismo">
+				<dl class="datos">
+					{o.sigla && (
+						<div>
+							<dt>Sigla</dt>
+							<dd>{o.sigla}</dd>
+						</div>
+					)}
+					<div>
+						<dt>País</dt>
+						<dd>{o.pais}</dd>
+					</div>
+					<div>
+						<dt>Tipo</dt>
+						<dd>{tipo.label}</dd>
+					</div>
+					{o.sitioWeb && (
+						<div>
+							<dt>Sitio oficial</dt>
+							<dd>
+								<a class="externo" href={o.sitioWeb} target="_blank" rel="noopener noreferrer">
+									{new URL(o.sitioWeb).hostname.replace(/^www\./, "")}
+								</a>
+							</dd>
+						</div>
+					)}
+					<div>
+						<dt>Última revisión</dt>
+						<dd>{formatearFecha(o.ultimaRevision) || "Sin fecha registrada"}</dd>
+					</div>
+				</dl>
+			</aside>
+		</div>
+	</main>
+</Layout>
+
+<style>
+	h1 {
+		max-width: 860px;
+		margin-top: 10px;
+		font-size: clamp(1.9rem, 4.2vw, 2.8rem);
+		line-height: 1.12;
+	}
+
+	.lead {
+		max-width: 700px;
+		margin-top: 14px;
+		color: var(--color-secundario);
+		font-size: 1.08rem;
+		line-height: 1.65;
+	}
+
+	.sintesis {
+		padding: 20px 24px;
+		background: var(--color-superficie);
+		border: 1px solid var(--color-borde);
+		border-left: 3px solid var(--color-acento);
+		border-radius: var(--radio);
+	}
+
+	.sintesis h2 {
+		margin-bottom: 10px;
+		font-size: 1.2rem;
+	}
+
+	.grupo + .grupo {
+		margin-top: 24px;
+	}
+
+	.grupo h3 {
+		display: flex;
+		margin-bottom: 10px;
+		font-size: 0.86rem;
+	}
+</style>

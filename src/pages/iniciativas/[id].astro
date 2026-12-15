@@ -1,0 +1,189 @@
+---
+// Página de una iniciativa: el registro completo, con sus fuentes.
+import Layout from "../../layouts/Layout.astro";
+import Migas from "../../components/Migas.astro";
+import FilaDocumento from "../../components/FilaDocumento.astro";
+import { cuando, formatearFecha, iniciativas, parrafos, type Iniciativa } from "../../lib/datos";
+import { AREAS, ESTADOS, categoria, etiqueta } from "../../lib/taxonomia";
+
+export function getStaticPaths() {
+	return iniciativas.map((iniciativa) => ({
+		params: { id: iniciativa.id },
+		props: { iniciativa },
+	}));
+}
+
+interface Props {
+	iniciativa: Iniciativa;
+}
+
+const { iniciativa: i } = Astro.props;
+const cat = categoria(i.categoria);
+const fecha = cuando(i);
+---
+
+<Layout title={i.titulo} description={i.resumen}>
+	<main class="page">
+		<header>
+			<Migas items={[{ label: "Iniciativas", href: "/iniciativas" }, { label: cat.label, href: `/iniciativas?categoria=${cat.value}` }]} />
+
+			<p class="sobre">
+				<span class="cat" style={`--c: var(--cat-${cat.value})`}>{cat.label}</span>
+				{i.borrador && <span class="chip chip--borrador">Borrador: no se publica</span>}
+			</p>
+
+			<h1>{i.titulo}</h1>
+
+			<p class="lead">{i.resumen}</p>
+		</header>
+
+		<div class="ficha">
+			<div>
+				{i.detalle && (
+					<section class="prosa">
+						{parrafos(i.detalle).map((p) => (
+							<p>{p}</p>
+						))}
+					</section>
+				)}
+
+				{i.observaciones && (
+					<section class="observaciones">
+						<h2>Observaciones</h2>
+						<div class="prosa">
+							{parrafos(i.observaciones).map((p) => (
+								<p>{p}</p>
+							))}
+						</div>
+					</section>
+				)}
+
+				<section class:list={[{ seccion: i.detalle || i.observaciones }]}>
+					<div class="seccion-titulo">
+						<h2>Fuentes</h2>
+					</div>
+
+					{i.fuentes.length === 0 ? (
+						<p class="vacio">Este registro todavía no tiene fuentes cargadas.</p>
+					) : (
+						<ol class="fuentes">
+							{i.fuentes.map((f) => (
+								<li>
+									{f.url ? (
+										<a class="externo" href={f.url} target="_blank" rel="noopener noreferrer">
+											{f.titulo}
+										</a>
+									) : (
+										f.titulo
+									)}
+								</li>
+							))}
+						</ol>
+					)}
+				</section>
+
+				{i.documentos.length > 0 && (
+					<section class="seccion">
+						<div class="seccion-titulo">
+							<h2>Documentos relacionados</h2>
+						</div>
+
+						<ul class="panel">
+							{i.documentos.map((d) => (
+								<FilaDocumento documento={d} />
+							))}
+						</ul>
+					</section>
+				)}
+			</div>
+
+			<aside aria-label="Datos de la iniciativa">
+				<dl class="datos">
+					<div>
+						<dt>{i.organismos.length === 1 ? "Organismo" : "Organismos"}</dt>
+						{i.organismos.map((o) => (
+							<dd>
+								<a href={o.ruta}>{o.corto}</a> · {o.pais}
+							</dd>
+						))}
+					</div>
+					<div>
+						<dt>Estado</dt>
+						<dd>
+							<span class="chip" data-estado={i.estado}>{etiqueta(ESTADOS, i.estado)}</span>
+						</dd>
+					</div>
+					{fecha && (
+						<div>
+							<dt>Fecha</dt>
+							<dd>{fecha}</dd>
+						</div>
+					)}
+					{i.area !== "ninguna" && (
+						<div>
+							<dt>Área</dt>
+							<dd>{etiqueta(AREAS, i.area)}</dd>
+						</div>
+					)}
+					<div>
+						<dt>Verificado</dt>
+						<dd>{formatearFecha(i.verificado) || "Sin verificar"}</dd>
+					</div>
+				</dl>
+			</aside>
+		</div>
+	</main>
+</Layout>
+
+<style>
+	.sobre {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 12px;
+		font-size: 0.86rem;
+	}
+
+	h1 {
+		max-width: 860px;
+		margin-top: 10px;
+		font-size: clamp(1.8rem, 4vw, 2.6rem);
+		line-height: 1.14;
+	}
+
+	.lead {
+		max-width: 720px;
+		margin-top: 14px;
+		color: var(--color-secundario);
+		font-size: 1.12rem;
+		line-height: 1.6;
+	}
+
+	.observaciones {
+		margin-top: 28px;
+		padding: 18px 22px;
+		background: var(--color-fondo-suave);
+		border-left: 3px solid var(--color-acento);
+		border-radius: 0 var(--radio) var(--radio) 0;
+	}
+
+	.observaciones h2 {
+		margin-bottom: 8px;
+		font-family: var(--fuente-texto);
+		font-size: 0.76rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		text-transform: uppercase;
+		color: var(--color-acento);
+	}
+
+	.fuentes {
+		margin: 0;
+		padding-left: 22px;
+		color: var(--color-tenue);
+	}
+
+	.fuentes li + li {
+		margin-top: 8px;
+	}
+</style>

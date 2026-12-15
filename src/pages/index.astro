@@ -1,351 +1,273 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Hero from "../components/Hero.astro";
-import { organismos, reguladores, rutaOrganismo } from "../lib/organismos";
-import { casos, hechos } from "../lib/registros";
+import Buscador from "../components/Buscador.astro";
+import Panorama from "../components/Panorama.astro";
+import FilaIniciativa from "../components/FilaIniciativa.astro";
+import { documentos, iniciativas, organismos, plural, reguladores } from "../lib/datos";
+import { CATEGORIAS } from "../lib/taxonomia";
 
 const paises = new Set(reguladores.map((o) => o.pais)).size;
-const iniciativas = organismos.reduce(
-	(total, o) => total + (o.iniciativas?.length ?? 0),
-	0
-);
-const documentos = organismos.reduce(
-	(total, o) => total + (o.documentos?.length ?? 0),
-	0
-);
 
-const novedades = [
-	...organismos.flatMap((o) =>
-		(o.iniciativas ?? []).map((i) => ({
-			tipo: "Iniciativa",
-			titulo: i.titulo,
-			origen: o.sigla || o.nombre,
-			anio: i.anio,
-			fecha: i.anio ? `${i.anio}-00-00` : "",
-			enlace: rutaOrganismo(o),
-		}))
-	),
-	...organismos.flatMap((o) =>
-		(o.documentos ?? []).map((d) => ({
-			tipo: "Documento",
-			titulo: d.titulo,
-			origen: o.sigla || o.nombre,
-			anio: d.anio,
-			fecha: d.anio ? `${d.anio}-00-00` : "",
-			enlace: "/documentos",
-		}))
-	),
-	...casos.map((c) => ({
-		tipo: "Caso de aplicación",
-		titulo: c.titulo,
-		origen: c.organismo,
-		anio: c.anio,
-		fecha: c.anio ? `${c.anio}-00-00` : "",
-		enlace: "/aplicaciones",
-	})),
-	...hechos.map((h) => ({
-		tipo: "Contexto",
-		titulo: h.titulo,
-		origen: "",
-		anio: String(h.fecha ?? "").slice(0, 4),
-		fecha: String(h.fecha ?? ""),
-		enlace: "/contexto",
-	})),
-]
-	.sort((a, b) => b.fecha.localeCompare(a.fecha))
-	.slice(0, 5);
+// Solo se muestran las cifras que ya tienen algo para contar
+const cifras = [
+	{ n: organismos.length, texto: plural(organismos.length, "organismo", "organismos") },
+	{ n: paises, texto: plural(paises, "país", "países") },
+	{ n: iniciativas.length, texto: plural(iniciativas.length, "iniciativa", "iniciativas") },
+	{ n: documentos.length, texto: plural(documentos.length, "documento", "documentos") },
+].filter((c) => c.n > 0);
+
+const categorias = CATEGORIAS.map((c) => ({
+	...c,
+	cantidad: iniciativas.filter((i) => i.categoria === c.value).length,
+}));
+
+const recientes = iniciativas.slice(0, 4);
 ---
 
 <Layout>
-	<Hero />
+	<section class="portada">
+		<div class="portada-inner">
+			<p class="eyebrow">Observatorio</p>
 
-	<main>
-		<section class="indicators" id="indicadores">
-	<p class="eyebrow">EL OBSERVATORIO EN CIFRAS</p>
+			<h1>
+				Inteligencia artificial
+				<span>y regulación nuclear</span>
+			</h1>
 
-	<div class="indicator-grid">
-		<div class="indicator">
-			<strong>{organismos.length}</strong>
-			<span>Organismos</span>
-		</div>
+			<p class="intro">
+				Qué están haciendo los organismos reguladores nucleares del mundo
+				con la inteligencia artificial: cómo se organizan, para qué la usan
+				y qué criterios aplican. Cada registro, con sus fuentes.
+			</p>
 
-		<div class="indicator">
-			<strong>{paises}</strong>
-			<span>Países</span>
-		</div>
-
-		<div class="indicator">
-			<strong>{iniciativas}</strong>
-			<span>Iniciativas</span>
-		</div>
-
-		<div class="indicator">
-			<strong>{documentos}</strong>
-			<span>Documentos</span>
-		</div>
-	</div>
-</section>
-
-		<section class="explore" id="explorar">
-			<p class="eyebrow">EXPLORAR</p>
-
-			<h2>Explorar el observatorio</h2>
-
-			<div class="explore-grid">
-				<a href="/reguladores" class="explore-item">
-					<h3>Reguladores</h3>
-					<p>
-						Organismos regulatorios nucleares y sus experiencias
-						relacionadas con inteligencia artificial.
-					</p>
-				</a>
-
-				<a href="/organismos-internacionales" class="explore-item">
-					<h3>Organismos internacionales</h3>
-					<p>
-						Organizaciones internacionales relevantes para el
-						ámbito de la inteligencia artificial y la actividad nuclear.
-					</p>
-				</a>
-
-				<a href="/aplicaciones" class="explore-item">
-					<h3>Aplicaciones e iniciativas</h3>
-					<p>
-						Casos de uso, eventos, congresos, proyectos y experiencias vinculadas con
-						la inteligencia artificial.
-					</p>
-				</a>
-
-				<a href="/evolucion" class="explore-item">
-					<h3>Evolución</h3>
-					<p>
-						Desarrollo temporal de iniciativas y experiencias
-						relacionadas con IA.
-					</p>
-				</a>
-
-				<a href="/documentos" class="explore-item">
-					<h3>Documentos</h3>
-					<p>
-						Informes, normas, guías, publicaciones y otros
-						documentos de referencia.
-					</p>
-				</a>
-
-				<a href="/contexto" class="explore-item">
-					<h3>Contexto internacional</h3>
-					<p>
-						Noticias, tendencias, informes y desarrollos
-						internacionales relevantes.
-					</p>
-				</a>
+			<div class="portada-buscador">
+				<Buscador id="q-inicio" />
 			</div>
+
+			<p class="cifras">
+				{cifras.map((c) => (
+					<span>{c.texto}</span>
+				))}
+			</p>
+		</div>
+	</section>
+
+	<main class="page">
+		<section class="seccion">
+			<h2 class="visually-hidden">Categorías</h2>
+
+			<ul class="preguntas">
+				{categorias.map((c) => (
+					<li style={`--c: var(--cat-${c.value})`}>
+						<a href={`/iniciativas?categoria=${c.value}`}>
+							<span class="cat">{c.label}</span>
+							<strong>{c.pregunta}</strong>
+							<span class="descripcion">{c.descripcion}</span>
+							<span class="cantidad">
+								{c.cantidad > 0
+									? plural(c.cantidad, "iniciativa", "iniciativas")
+									: "Sin registros todavía"}
+							</span>
+						</a>
+					</li>
+				))}
+			</ul>
 		</section>
 
-		<section class="latest">
-			<p class="eyebrow">ACTUALIDAD</p>
+		{iniciativas.length > 0 && (
+			<section class="seccion">
+				<h2 class="visually-hidden">Organismos por categoría</h2>
 
-				<h2>Últimas novedades</h2>
-
-				{novedades.length === 0 ? (
-					<p class="placeholder">Todavía no hay novedades cargadas.</p>
-				) : (
-			<div class="news-list">
-				{novedades.map((n) => (
-					<a class="news-item" href={n.enlace}>
-						<span class="news-meta">
-							{n.tipo}
-							{n.origen && ` · ${n.origen}`}
-							{n.anio && ` · ${n.anio}`}
-							</span>
-						<span class="news-title">{n.titulo}</span>
-					</a>
-				))}
-			</div>
+				<Panorama />
+			</section>
 		)}
-	</section>
+
+		{recientes.length > 0 && (
+			<section class="seccion">
+				<div class="seccion-titulo">
+					<h2>Lo más reciente</h2>
+					<a href="/cronologia">Ver la cronología →</a>
+				</div>
+
+				<ul class="panel">
+					{recientes.map((i) => (
+						<FilaIniciativa iniciativa={i} />
+					))}
+				</ul>
+			</section>
+		)}
+
+		{iniciativas.length === 0 && (
+			<section class="seccion">
+				<p class="vacio">
+					El relevamiento está en curso: por ahora se pueden consultar los{" "}
+					<a href="/organismos">{organismos.length} organismos identificados</a>. Las
+					iniciativas y los documentos se irán incorporando a medida que se verifiquen.
+				</p>
+			</section>
+		)}
 	</main>
 </Layout>
 
 <style>
-	main {
+	/* ── Portada ── */
+
+	.portada {
+		background:
+			radial-gradient(70% 130% at 88% -10%, rgba(46, 150, 235, 0.38), transparent 62%),
+			radial-gradient(40% 80% at 8% 120%, rgba(46, 150, 235, 0.16), transparent 70%),
+			var(--tinta);
+		color: #ffffff;
+	}
+
+	.portada-inner {
 		max-width: var(--ancho-pagina);
 		margin: 0 auto;
-		padding: 0 var(--margen-x) 90px;
+		padding: 64px var(--margen-x) 56px;
 	}
 
-	section {
-		padding: 64px 0;
-		border-bottom: 1px solid var(--color-borde);
+	.portada .eyebrow {
+		color: var(--color-brillo);
 	}
 
-	h2 {
-		margin: 0 0 32px;
-		font-size: clamp(1.9rem, 4vw, 2.7rem);
-		line-height: 1.1;
+	h1 {
+		max-width: 820px;
+		margin-top: 16px;
+		color: #ffffff;
+		font-size: clamp(2.4rem, 5.6vw, 4.2rem);
+		line-height: 1.04;
+		letter-spacing: -0.02em;
 	}
 
-	/* ── Cifras ── */
+	h1 span {
+		display: block;
+		color: var(--color-brillo);
+	}
 
-	.indicator-grid {
+	.intro {
+		max-width: 620px;
+		margin-top: 22px;
+		color: #d3dce6;
+		font-size: 1.1rem;
+		line-height: 1.65;
+	}
+
+	.portada-buscador {
+		margin-top: 30px;
+	}
+
+	.cifras {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 0;
+		margin-top: 22px;
+		color: #aebccb;
+		font-size: 0.88rem;
+	}
+
+	.cifras span + span::before {
+		content: "·";
+		margin: 0 10px;
+		color: #5f7388;
+	}
+
+	.portada :global(:focus-visible) {
+		outline-color: var(--color-brillo);
+	}
+
+	/* ── Tarjetas de categoría ── */
+
+	.preguntas {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
-		border-top: 1px solid var(--color-borde-fuerte);
-		border-bottom: 1px solid var(--color-borde-fuerte);
-	}
-
-	.indicator {
-		padding: 28px 24px;
-		border-right: 1px solid var(--color-borde);
-	}
-
-	.indicator:first-child {
-		padding-left: 0;
-	}
-
-	.indicator:last-child {
-		border-right: none;
-	}
-
-	.indicator strong {
-		display: block;
-		color: var(--color-titulo);
-		font-size: 2.8rem;
-		line-height: 1;
-		letter-spacing: -0.04em;
-		font-variant-numeric: tabular-nums;
-	}
-
-	.indicator span {
-		display: block;
-		margin-top: 10px;
-		color: var(--color-tenue);
-		font-size: 0.9rem;
-	}
-
-	/* ── Explorar ── */
-
-	.explore-grid {
-		display: grid;
-		grid-template-columns: repeat(2, 1fr);
-		gap: 0 48px;
-	}
-
-	.explore-item {
-		display: block;
-		padding: 28px 0;
-		border-top: 1px solid var(--color-borde-fuerte);
-		text-decoration: none;
-		color: var(--color-texto);
-	}
-
-	.explore-item h3 {
-		margin: 0 0 10px;
-		font-size: 1.35rem;
-	}
-
-	/* Flecha que indica que la tarjeta lleva a otra página */
-	.explore-item h3::after {
-		content: "→";
-		display: inline-block;
-		margin-left: 10px;
-		color: var(--color-borde-fuerte);
-		transition: transform 0.2s ease, color 0.2s ease;
-	}
-
-	.explore-item p {
-		max-width: 500px;
+		gap: 14px;
 		margin: 0;
-		color: var(--color-tenue);
-		font-size: 0.95rem;
+		padding: 0;
+		list-style: none;
 	}
 
-	.explore-item:hover h3,
-	.explore-item:hover h3::after {
-		color: var(--color-acento);
-	}
-
-	.explore-item:hover h3::after {
-		transform: translateX(4px);
-	}
-
-	/* ── Novedades ── */
-
-	.latest {
-		border-bottom: none;
-	}
-
-	.news-list {
-		max-width: 800px;
-	}
-
-	.news-item {
-		display: block;
-		padding: 20px 0;
-		border-top: 1px solid var(--color-borde-fuerte);
-		text-decoration: none;
+	.preguntas a {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		padding: 18px 18px 16px;
+		background: var(--color-superficie);
+		border: 1px solid var(--color-borde);
+		border-top: 3px solid var(--c);
+		border-radius: var(--radio);
 		color: var(--color-texto);
+		text-decoration: none;
+		transition: box-shadow 0.15s ease, transform 0.15s ease;
 	}
 
-	.news-meta {
-		display: block;
-		margin-bottom: 6px;
+	.preguntas a:hover {
+		box-shadow: 0 4px 14px rgba(15, 28, 43, 0.09);
+		transform: translateY(-2px);
+	}
+
+	.preguntas .cat {
+		color: var(--c);
+		font-size: 0.74rem;
+		letter-spacing: 0.02em;
+	}
+
+	.preguntas .cat::before {
+		display: none;
+	}
+
+	.preguntas strong {
+		margin-top: 8px;
+		color: var(--color-titulo);
+		font-family: var(--fuente-titulos);
+		font-size: 1.18rem;
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	.descripcion {
+		margin-top: 8px;
+		color: var(--color-secundario);
+		font-size: 0.86rem;
+		line-height: 1.55;
+	}
+
+	.cantidad {
+		margin-top: auto;
+		padding-top: 14px;
 		color: var(--color-tenue);
-		font-size: 0.78rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-	}
-
-	.news-title {
-		display: block;
-		font-size: 1.15rem;
+		font-size: 0.8rem;
 		font-weight: 600;
 	}
 
-	.news-item:hover .news-title {
-		color: var(--color-acento);
-	}
-
-	.placeholder {
-		max-width: 650px;
-		margin: 0;
-		color: var(--color-tenue);
-	}
-
-	@media (max-width: 800px) {
-		main {
-			padding-bottom: 70px;
-		}
-
-		section {
-			padding: 48px 0;
-		}
-
-		.indicator-grid {
+	@media (max-width: 960px) {
+		.preguntas {
 			grid-template-columns: repeat(2, 1fr);
 		}
+	}
 
-		.indicator:nth-child(2) {
-			border-right: none;
+	@media (max-width: 650px) {
+		.portada-inner {
+			padding: 44px var(--margen-x) 40px;
 		}
 
-		.indicator:nth-child(odd) {
-			padding-left: 0;
+		.intro {
+			font-size: 1.02rem;
 		}
+	}
 
-		.indicator:nth-child(-n + 2) {
-			border-bottom: 1px solid var(--color-borde);
-		}
-
-		.explore-grid {
+	@media (max-width: 520px) {
+		.preguntas {
 			grid-template-columns: 1fr;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.explore-item h3::after {
+		.preguntas a {
 			transition: none;
+		}
+
+		.preguntas a:hover {
+			transform: none;
 		}
 	}
 </style>

@@ -136,13 +136,13 @@ export default config({
           }),
           {
             label: 'Fuentes',
-            description: 'De dónde sale la información. Al menos una.',
+            description: 'De dónde sale el dato: una noticia, una página del organismo, un comunicado. Al menos una. Si el material vale la pena leerlo por sí mismo (un plan, una guía, un informe), cargarlo además en "Documentos" y vincularlo abajo.',
             itemLabel: (props) => props.fields.titulo.value || 'Nueva fuente',
           }
         ),
         documentos: fields.multiRelationship({
           label: 'Documentos relacionados',
-          description: 'Documentos de la biblioteca que respaldan o desarrollan esta iniciativa.',
+          description: 'Documentos de la biblioteca que respaldan o desarrollan esta iniciativa. Se muestran en su página, y en la biblioteca cada documento indica qué iniciativas lo citan. Si falta alguno, primero hay que crearlo en "Documentos".',
           collection: 'documentos',
         }),
         verificado: fields.date({

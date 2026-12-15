@@ -29,7 +29,7 @@ ordena en cuatro categorías:
 | Regulación de la IA | Criterios y guías sobre IA en actividades reguladas |
 | Investigación y cooperación | Proyectos de I+D, grupos internacionales, eventos |
 
-Secciones: **Inicio** (las cuatro preguntas y el panorama comparativo),
+Secciones: **Inicio** (las cuatro categorías y la tabla comparativa por organismo),
 **Organismos** (una ficha por cada uno), **Iniciativas** (el listado con
 filtros), **Documentos** (la biblioteca) y **Cronología** (iniciativas y hechos
 de contexto en una sola línea de tiempo).
@@ -48,6 +48,16 @@ su identificador y aparece en la dirección de la página.
 
 Las iniciativas y los documentos nombran a sus organismos por identificador
 (`organismos: [nrc, onr]`); una iniciativa puede ser de varios a la vez.
+
+Una iniciativa tiene dos formas de respaldarse, y conviene no confundirlas:
+
+- **Fuentes** (`fuentes`): de dónde salió el dato. Una noticia, una página del
+  organismo, un comunicado. Van dentro de la iniciativa, como título y enlace.
+- **Documentos** (`documentos`): material que vale la pena leer por sí mismo (un
+  plan, una guía, un informe). Se cargan aparte, en `documentos/`, y la iniciativa
+  los vincula por identificador. Así un documento puede estar en la biblioteca
+  sin iniciativa, o respaldar a varias; en la biblioteca cada uno muestra qué
+  iniciativas lo citan.
 
 ### Cargar o editar
 

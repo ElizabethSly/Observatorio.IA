@@ -54,10 +54,7 @@ const recientes = iniciativas.slice(0, 4);
 
 	<main class="page">
 		<section class="seccion">
-			<div class="seccion-titulo">
-				<h2>Cuatro preguntas</h2>
-				<a href="/iniciativas">Ver todas las iniciativas →</a>
-			</div>
+			<h2 class="visually-hidden">Categorías</h2>
 
 			<ul class="preguntas">
 				{categorias.map((c) => (
@@ -79,10 +76,7 @@ const recientes = iniciativas.slice(0, 4);
 
 		{iniciativas.length > 0 && (
 			<section class="seccion">
-				<div class="seccion-titulo">
-					<h2>Panorama: quién hace qué</h2>
-					<a href="/organismos">Ver todos los organismos →</a>
-				</div>
+				<h2 class="visually-hidden">Organismos por categoría</h2>
 
 				<Panorama />
 			</section>
@@ -181,7 +175,7 @@ const recientes = iniciativas.slice(0, 4);
 		outline-color: var(--color-brillo);
 	}
 
-	/* ── Cuatro preguntas ── */
+	/* ── Tarjetas de categoría ── */
 
 	.preguntas {
 		display: grid;

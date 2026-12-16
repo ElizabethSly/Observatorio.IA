@@ -3,7 +3,7 @@
 //
 // Es la única lista: de acá salen la validación del contenido
 // (content.config.ts), los desplegables del panel de carga
-// (keystatic.config.ts) y las etiquetas que se ven en el sitio.
+// (src/pages/admin/config.json.ts) y las etiquetas que se ven en el sitio.
 // Para sumar una opción se agrega una línea acá y nada más.
 //
 // "value" es lo que queda guardado en los archivos de contenido (sin

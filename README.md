@@ -105,7 +105,7 @@ local" y seleccionar la carpeta del proyecto. Guarda en los archivos, sin commit
 El ingreso con GitHub se configura una sola vez:
 
 1. En GitHub, Settings > Developer settings > OAuth Apps, registrar una
-   aplicación con `https://api.netlify.com/auth/done` como Authorization
-   callback URL. Generar el Client Secret.
+   aplicación con `https://api.netlify.com/auth/done` como Redirect URI y
+   "Expire user access tokens" destildado. Generar el Client Secret.
 2. En Netlify, Project configuration > Security > OAuth > Install Provider,
    elegir GitHub y pegar el Client ID y el Client Secret.

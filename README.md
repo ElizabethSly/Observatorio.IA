@@ -63,9 +63,10 @@ Una iniciativa tiene dos formas de respaldarse, y conviene no confundirlas:
 
 Hay dos formas, y escriben los mismos archivos:
 
-- **Panel de carga**: con `npm run dev` abierto, entrar a
-  http://localhost:4321/keystatic. Tiene formularios con desplegables para cada
-  colección.
+- **Panel de carga** (Sveltia CMS): https://observatorio-ia-nuclear.netlify.app/admin/.
+  Se entra con una cuenta de GitHub que tenga permiso de escritura en el repo.
+  Cada "Save" es un commit en `main` y se publica solo. En la vista previa de un
+  pull request, guarda en la rama de ese PR.
 - **A mano**: copiar un `.yaml` existente de la misma carpeta y editarlo.
 
 Al guardar, el contenido se valida. Si falta un dato obligatorio, una categoría
@@ -85,7 +86,7 @@ fecha y pasar `borrador` a `false`.
 | :-- | :-- |
 | `src/lib/taxonomia.ts` | Las listas de opciones (categorías, estados, tipos). Única fuente: de acá las toman la validación, el panel y las etiquetas del sitio |
 | `src/content.config.ts` | Qué campos tiene cada colección y cómo se validan |
-| `keystatic.config.ts` | Los formularios del panel de carga |
+| `src/pages/admin/config.json.ts` | Los formularios del panel de carga |
 | `src/lib/datos.ts` | Acceso a los datos para las páginas: resuelve relaciones, oculta borradores, ordena |
 | `src/lib/navegacion.ts` | Las secciones del menú y del pie |
 | `src/styles/global.css` | Variables de diseño (colores, tipografías) y piezas compartidas |
@@ -93,4 +94,18 @@ fecha y pasar `borrador` a `false`.
 | `astro.config.mjs` | Redirecciones de las direcciones viejas |
 
 Para agregar un campo nuevo a una colección hay que tocarlo en
-`content.config.ts` (validación) y en `keystatic.config.ts` (formulario).
+`content.config.ts` (validación) y en `src/pages/admin/config.json.ts` (formulario).
+
+### Panel de carga
+
+Para probarlo en local, con `npm run dev` abierto, entrar con Chrome o Edge a
+http://localhost:4321/admin/index.html, elegir "Trabajar con un repositorio
+local" y seleccionar la carpeta del proyecto. Guarda en los archivos, sin commit.
+
+El ingreso con GitHub se configura una sola vez:
+
+1. En GitHub, Settings > Developer settings > OAuth Apps, registrar una
+   aplicación con `https://api.netlify.com/auth/done` como Redirect URI y
+   "Expire user access tokens" destildado. Generar el Client Secret.
+2. En Netlify, Project configuration > Security > OAuth > Install Provider,
+   elegir GitHub y pegar el Client ID y el Client Secret.

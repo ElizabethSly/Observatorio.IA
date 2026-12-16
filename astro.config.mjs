@@ -1,12 +1,6 @@
 // @ts-check
 import { readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-import markdoc from '@astrojs/markdoc';
-import keystatic from '@keystatic/astro';
-
-// El panel de carga solo se activa cuando trabajás en tu computadora
-const esDesarrollo = process.argv.includes('dev');
 
 // Direcciones viejas que siguen funcionando: redirigen a la nueva.
 /** @type {Record<string, string>} */
@@ -34,7 +28,6 @@ for (const id of organismos) {
 // https://astro.build/config
 export default defineConfig({
   site: 'https://observatorio-ia-nuclear.netlify.app',
-  integrations: esDesarrollo ? [react(), markdoc(), keystatic()] : [],
   output: 'static',
   redirects,
 });

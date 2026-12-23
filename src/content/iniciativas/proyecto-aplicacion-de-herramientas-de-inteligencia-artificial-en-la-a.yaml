@@ -1,0 +1,16 @@
+titulo: Proyecto "Aplicación de Herramientas de Inteligencia Artificial en la Autoridad Regulatoria Nuclear"
+organismos:
+  - arn
+categoria: aplicacion
+estado: en-desarrollo
+area: gestion-documental
+anio: 2025
+resumen: Proyecto institucional de creación y puesta en funcionamiento de un Asistente Normativo de la ARN.
+detalle: |-
+  La Autoridad Regulatoria Nuclear (ARN) de la República Argentina cuenta con un proyecto denominado "Aplicación de Herramientas de Inteligencia Artificial en la Autoridad Regulatoria Nuclear", una iniciativa orientada a incorporar herramientas de inteligencia artificial en la consulta de la normativa que rige la actividad nuclear en el país.
+
+  El proyecto tiene por objeto facilitar el acceso a las disposiciones contenidas en la normativa regulatoria mediante consultas formuladas en lenguaje natural. A partir de ellas, la herramienta proporciona respuestas acompañadas de la referencia a las fuentes correspondientes, lo que permite su verificación por parte de los usuarios.
+
+  La iniciativa está destinada al personal de ARN y procura contribuir a una localización más ágil de la información y a su análisis en el ejercicio de las tareas regulatorias. Cabe destacar que se trata de un instrumento de apoyo: sus respuestas no reemplazan la consulta de los textos oficiales, la interpretación profesional ni las decisiones que competen al organismo.
+verificado: 2026-12-23
+borrador: false
